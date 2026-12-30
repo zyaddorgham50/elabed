@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلب تسعير ورفع ملفات — موبليات العبد</title>
+<meta name="description" content="اطلب تسعير قطعة أو خدمة من مصنع العبد: اختار الخدمة، اكتب المقاسات والملاحظات، وارفع ملف التصميم أو قائمة المقاسات.">
+<meta name="theme-color" content="#191310">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23191310'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='%23f4ece2' font-family='sans-serif'>ع</text></svg>">
+</head>
+<body>
+<main>
+<section class="cat-hero">
+  <div class="wrap">
+    <div class="crumb"><a href="index.html">الرئيسية</a> / <span>طلب تسعير</span></div>
+    <span class="eyebrow">طلب تسعير</span>
+    <h1 style="font-size:clamp(1.9rem,4.2vw,3.2rem);margin:.6rem 0 .8rem">قول مقاسك، وبنبعتلك السعر.</h1>
+    <p class="lead">املأ الطلب وهيتحوّل لرسالة واتساب جاهزة. لو معاك ملف تصميم أو قائمة مقاسات، اختاره هنا وابعته مع الرسالة.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap" style="max-width:900px">
+    <form class="form calc-card" id="rfq" novalidate>
+      <div class="f2">
+        <div class="field"><label>الاسم *</label><input name="name" required placeholder="اسمك"></div>
+        <div class="field"><label>رقم الموبايل / واتساب *</label><input name="phone" required inputmode="tel" placeholder="01xxxxxxxxx"></div>
+      </div>
+      <div class="f2">
+        <div class="field"><label>نوع الطلب</label>
+          <select name="service">
+            <option>قطعة موبيليا على المقاس</option>
+            <option>خدمة مصنع للغير (تقطيع/كبس/شريط/CNC)</option>
+            <option>غرفة كاملة</option>
+            <option>أثاث مكتبي أو شركة</option>
+            <option>استفسار تاني</option>
+          </select></div>
+        <div class="field"><label>القطعة</label><input name="piece" placeholder="دولاب / سرير / سفرة…"></div>
+      </div>
+      <div class="f2">
+        <div class="field"><label>الخامة</label>
+          <select name="material"><option>لسه مش محدد</option><option>كنتر ميلامين</option><option>MDF</option><option>خشب طبيعي</option></select></div>
+        <div class="field"><label>العدد</label><input name="qty" type="number" min="1" value="1"></div>
+      </div>
+      <div class="field"><label>المقاسات والملاحظات</label>
+        <textarea name="notes" placeholder="مثال: دولاب عرض ٢٤٠ × ارتفاع ٢٥٠ × عمق ٦٠، أبواب سحاب، لون جوزي"></textarea></div>
+      <div class="field"><label>ملفات (اختياري)</label>
+        <div class="file-drop" id="fileDrop">اختار ملف تصميم أو قائمة مقاسات — PDF / Excel / صورة / DXF</div>
+        <input id="fileInput" type="file" multiple hidden>
+        <ul class="file-list" id="fileList"></ul>
+        <p class="hint">الملف نفسه بيتبعت على واتساب بعد ما الرسالة تتفتح، لأن الموقع مش بيخزّن ملفات.</p>
+      </div>
+      <div class="btn-row"><button class="btn btn-accent btn-lg" type="submit">ابعت الطلب على واتساب</button>
+        <a class="btn btn-ghost btn-lg" href="tools.html">احسب التكلفة الأول</a></div>
+      <p class="hint">بالضغط على الإرسال بيتفتح واتساب برسالة فيها بيانات الطلب. مفيش أي دفع على الموقع.</p>
+    </form>
+  </div>
+</section>
+
+<section class="sec sec-sand">
+  <div class="wrap">
+    <div class="split">
+      <div><span class="eyebrow">بعد الإرسال</span><h2 style="margin:.7rem 0 1rem">هيحصل إيه؟</h2>
+        <ul class="list-check">
+          <li>بيتسجل طلبك بكود (مثال AB-1234) وبيظهر في رسالة الواتساب.</li>
+          <li>بنراجع المقاسات، وبنبعتلك السعر والمدة.</li>
+          <li>بعد الموافقة بنحدد موعد القياس في المعرض أو التصنيع.</li>
+          <li>تقدر تتابع حالة الطلب بكوده من صفحة التتبع.</li>
+        </ul>
+        <a class="btn btn-ghost" style="margin-top:1.2rem" href="track.html">تتبع طلب</a></div>
+      <div class="split-media"><img src="img/factory-hands.webp" alt="تفصيل خشب" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>mount('rfq'); initRFQ();</script>
+</body></html>
