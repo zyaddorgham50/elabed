@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تتبع الطلب — موبليات العبد</title>
+<meta name="description" content="تابع حالة طلبك في مصنع العبد بالكود: تم الاستلام، تقطيع وكبس، شريط، CNC، جاهز للاستلام.">
+<meta name="theme-color" content="#191310">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23191310'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='%23f4ece2' font-family='sans-serif'>ع</text></svg>">
+</head>
+<body>
+<main>
+<section class="cat-hero"><div class="wrap">
+  <div class="crumb"><a href="index.html">الرئيسية</a> / <span>تتبع الطلب</span></div>
+  <span class="eyebrow">تتبع</span>
+  <h1 style="font-size:clamp(1.8rem,4vw,3rem);margin:.6rem 0 .8rem">طلبك وصل فين؟</h1>
+  <p class="lead">اكتب الكود اللي أخدته من المصنع، أو افتح اللينك اللي اتبعتلك على واتساب.</p>
+</div></section>
+
+<section class="sec"><div class="wrap" style="max-width:760px">
+  <form class="form calc-card" id="trackForm" style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end">
+    <div class="field" style="flex:1;min-width:200px"><label>كود الطلب</label><input id="code" placeholder="AB-1234"></div>
+    <button class="btn btn-accent" type="submit">تتبع</button>
+  </form>
+  <div id="trackOut" style="margin-top:1.6rem"></div>
+</div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+mount('track');
+const STAGES=['تم الاستلام','التقطيع والكبس','الشريط','CNC والتجهيز','جاهز للاستلام'];
+function show(o, stage){
+  const cur = Math.max(0, Math.min(4, stage));
+  $('#trackOut').innerHTML = `<div class="calc-card">
+    <div class="rowline" style="border:0;padding-top:0"><b>طلب ${o.code}</b><span class="muted">${o.service||'طلب'}</span></div>
+    ${o.piece?`<p class="muted" style="font-size:.9rem">${o.piece}${o.material?' — '+o.material:''}</p>`:''}
+    <div class="steps" style="margin-top:1rem">${STAGES.map((s,i)=>`<div class="step" style="border-color:${i<=cur?'var(--accent)':'var(--line)'};color:${i<=cur?'var(--ink)':'var(--ink2)'}">
+      <b style="background:${i<=cur?'var(--accent)':'var(--line)'}">${i+1}</b><span>${s}${i===cur?' — <strong>دلوقتي</strong>':''}</span></div>`).join('')}</div>
+    <p class="hint" style="margin-top:1rem">آخر تحديث: ${o.at?new Date(o.at).toLocaleString('ar-EG'):'—'}</p>
+    <a class="btn btn-wa" style="margin-top:1rem" target="_blank" rel="noopener" href="${wa('السلام عليكم، بستفسر عن طلب رقم '+o.code)}">اسأل عن الطلب</a>
+  </div>`;
+}
+function find(code){
+  const q = new URLSearchParams(location.search);
+  const orders = loadState().orders || [];
+  const hit = orders.find(o=>o.code && o.code.toUpperCase()===code.toUpperCase());
+  if(hit) return hit;
+  if(q.get('code') && q.get('code').toUpperCase()===code.toUpperCase())
+    return {code:q.get('code'), service:'طلب مصنع', at:null};
+  return null;
+}
+function run(){
+  const code=($('#code').value||'').trim();
+  if(!code){toast('اكتب الكود الأول');return;}
+  const o=find(code);
+  const stage = new URLSearchParams(location.search).get('s');
+  if(!o){$('#trackOut').innerHTML=`<div class="empty"><h3>مفيش طلب بالكود ده</h3>
+    <p class="muted">اتأكد من الكود، أو اسألنا على واتساب وهنقولك حالة الطلب.</p>
+    <a class="btn btn-wa" target="_blank" rel="noopener" href="${wa('السلام عليكم، عايز أعرف حالة طلب بكود '+code)}">اسأل على واتساب</a></div>`;return;}
+  show(o, stage!==null?+stage:2);
+}
+$('#trackForm').onsubmit=e=>{e.preventDefault();run();};
+const q=new URLSearchParams(location.search);
+if(q.get('code')){$('#code').value=q.get('code');run();}
+</script>
+</body></html>
