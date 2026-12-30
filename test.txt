@@ -1,0 +1,2 @@
+<h1>مرحبا بالعبد</h1>
+<script>const a="قيمة"; if(a){console.log(a)}</script>
