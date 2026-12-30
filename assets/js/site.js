@@ -31,9 +31,10 @@ function estimate(o) {
   const mat = MATERIALS[o.material] || MATERIALS.melamine;
   const r = Object.assign({}, RATES, loadState().rates || {});
   const area = (2 * (w * h) + 2 * (w * d) + 2 * (h * d)) / 10000; // م²
-  const panel = area * mat.rate;
+  const matRate = (r.mat && r.mat[o.material]) || mat.rate;
+  const panel = area * matRate;
   const perim = (2 * (w + h)) / 100; // متر طول
-  const edgeRate = (EDGE[o.edge] || EDGE.e2).rate;
+  const edgeRate = o.edge === 'e4' ? (r.edge4 || EDGE.e4.rate) : (r.edge2 || EDGE.e2.rate);
   const edge = perim * edgeRate;
   const labor = r.labor[o.type] || 1500;
   let extras = 0;
@@ -115,6 +116,7 @@ function footer() {
 }
 
 function mount(active) {
+  const so = loadState().site; if (so) Object.assign(SITE, so);
   const h = document.createElement('div'); h.innerHTML = header(active);
   document.body.prepend(...h.childNodes);
   const f = document.createElement('div'); f.innerHTML = footer();
