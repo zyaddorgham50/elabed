@@ -5,9 +5,20 @@
 <title>طلب تسعير ورفع ملفات — موبليات العبد</title>
 <meta name="description" content="اطلب تسعير قطعة أو خدمة من مصنع العبد: اختار الخدمة، اكتب المقاسات والملاحظات، وارفع ملف التصميم أو قائمة المقاسات.">
 <meta name="theme-color" content="#191310">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="fonts/plex400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23191310'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='%23f4ece2' font-family='sans-serif'>ع</text></svg>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="موبليات العبد">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="طلب تسعير ورفع ملفات — موبليات العبد">
+<meta property="og:description" content="اطلب تسعير قطعة أو خدمة من مصنع العبد: اختار الخدمة، اكتب المقاسات والملاحظات، وارفع ملف التصميم أو قائمة المقاسات.">
+<meta property="og:url" content="https://zyaddorgham50.github.io/elabed/rfq.html">
+<meta property="og:image" content="https://zyaddorgham50.github.io/elabed/img/factory-hands.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:alt" content="موبليات العبد — أسيوط">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zyaddorgham50.github.io/elabed/img/factory-hands.webp">
 </head>
 <body>
 <main>
@@ -47,7 +58,7 @@
         <textarea name="notes" placeholder="مثال: دولاب عرض ٢٤٠ × ارتفاع ٢٥٠ × عمق ٦٠، أبواب سحاب، لون جوزي"></textarea></div>
       <div class="field"><label>ملفات (اختياري)</label>
         <div class="file-drop" id="fileDrop">اختار ملف تصميم أو قائمة مقاسات — PDF / Excel / صورة / DXF</div>
-        <input id="fileInput" type="file" multiple hidden>
+        <input id="fileInput" type="file" multiple hidden accept=".pdf,.xls,.xlsx,.csv,.dxf,.dwg,.jpg,.jpeg,.png,.webp">
         <ul class="file-list" id="fileList"></ul>
         <p class="hint">الملف نفسه بيتبعت على واتساب بعد ما الرسالة تتفتح، لأن الموقع مش بيخزّن ملفات.</p>
       </div>
