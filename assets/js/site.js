@@ -1,0 +1,289 @@
+/* العبد — الموقع الأساسي */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const fmt = n => new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0 }).format(Math.round(n));
+const STORE = 'abed_site_v1';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
+}
+function saveState(patch) {
+  const s = Object.assign(loadState(), patch);
+  localStorage.setItem(STORE, JSON.stringify(s));
+  return s;
+}
+function products() {
+  const s = loadState();
+  const edits = s.products || {};
+  return PRODUCTS.map(p => Object.assign({}, p, edits[p.id] || {}));
+}
+function wa(text) {
+  return 'https://wa.me/' + SITE.wa + '?text=' + encodeURIComponent(text);
+}
+function img(name) { return 'img/' + name + '.webp'; }
+function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : id; }
+function matName(id) { return (MATERIALS[id] || {}).name || id; }
+
+/* ---------- cost model (shared) ---------- */
+function estimate(o) {
+  const t = TYPES.find(x => x.id === o.type) || TYPES[0];
+  const w = +o.w || t.w, h = +o.h || t.h, d = +o.d || t.d;
+  const mat = MATERIALS[o.material] || MATERIALS.melamine;
+  const r = Object.assign({}, RATES, loadState().rates || {});
+  const area = (2 * (w * h) + 2 * (w * d) + 2 * (h * d)) / 10000; // م²
+  const panel = area * mat.rate;
+  const perim = (2 * (w + h)) / 100; // متر طول
+  const edgeRate = (EDGE[o.edge] || EDGE.e2).rate;
+  const edge = perim * edgeRate;
+  const labor = r.labor[o.type] || 1500;
+  let extras = 0;
+  const picked = [];
+  (o.extras || []).forEach(k => {
+    if (r.extras[k]) { extras += r.extras[k]; picked.push([{ drawer: 'أدراج', mirror: 'مرايا', led: 'إضاءة LED', soft: 'مفصلات هيدروليك' }[k], r.extras[k]]); }
+  });
+  const bedKit = o.type === 'bed' ? (r.bedKit || 0) : 0;
+  const base = (panel + edge + labor + extras + bedKit) * (r.margin || 1.25);
+  return { area, panel, edge, labor, extras, bedKit, picked, total: base, low: base * 0.9, high: base * 1.15, w, h, d, mat, type: t };
+}
+function fromPrice(p) {
+  return estimate({ type: p.cat === 'wardrobe' ? 'wardrobe' : p.cat === 'bed' ? 'bed' : p.cat === 'office' ? 'office' : p.cat === 'dining' ? 'dining' : p.cat === 'unit' ? 'tv' : p.cat === 'living' ? 'living' : 'bedroom', material: p.material, edge: 'e2', w: p.w, h: p.h, d: p.d }).total;
+}
+
+/* ---------- shell ---------- */
+const NAV = [
+  ['index.html', 'الرئيسية', 'home'],
+  ['catalog.html', 'الكتالوج', 'catalog'],
+  ['factory.html', 'المصنع', 'factory'],
+  ['portfolio.html', 'سابقة أعمال', 'portfolio'],
+  ['tools.html', 'الحاسبة', 'tools'],
+  ['blog.html', 'مقالات', 'blog'],
+  ['contact.html', 'تواصل', 'contact']
+];
+
+function header(active) {
+  const t = document.documentElement.dataset.theme === 'dark';
+  return `<div class="progress" id="prog"></div>
+  <header class="hdr" id="hdr"><div class="wrap hdr-in">
+    <a class="logo" href="index.html"><span class="logo-mark">ع</span><span>${SITE.brand}<small>${SITE.tagline}</small></span></a>
+    <nav class="nav">${NAV.map(([h, l, k]) => `<a href="${h}" class="${k === active ? 'on' : ''}">${l}</a>`).join('')}</nav>
+    <div class="hdr-act">
+      <button class="icon-btn" id="theme" aria-label="تغيير الوضع">${t ? '☀' : '☾'}</button>
+      <a class="btn btn-accent btn-sm" href="${wa('السلام عليكم، عايز أستفسر عن موبيليات العبد')}" target="_blank" rel="noopener">واتساب</a>
+      <button class="icon-btn burger" id="burger" aria-label="القائمة">☰</button>
+    </div>
+  </div></header>
+  <div class="drawer" id="drawer">
+    <div class="drawer-top"><span class="logo"><span class="logo-mark">ع</span><span>${SITE.brand}</span></span>
+      <button class="icon-btn" id="drawerClose" aria-label="إغلاق">✕</button></div>
+    ${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}
+    <div class="drawer-cta">
+      <a class="btn btn-wa" href="${wa('السلام عليكم، عايز أستفسر عن موبيليات العبد')}" target="_blank" rel="noopener">واتساب ${SITE.phone}</a>
+      <a class="btn btn-ghost" href="tel:${SITE.phone}">اتصال</a>
+    </div>
+  </div>`;
+}
+
+function footer() {
+  return `<footer class="ftr"><div class="wrap">
+    <div class="ftr-grid">
+      <div>
+        <a class="logo" href="index.html" style="color:var(--on-dark)"><span class="logo-mark">ع</span><span>${SITE.brand}<small style="color:rgba(244,236,226,.6)">${SITE.legal}</small></span></a>
+        <p style="margin-top:1rem;font-size:.9rem;color:rgba(244,236,226,.7);max-width:34ch">مصنع ومعرض موبيليات في أسيوط. تفصيل على المقاس، وتجهيز للغير: تقطيع وكبس وشريط وCNC.</p>
+      </div>
+      <div><h4>الموقع</h4><ul>
+        ${NAV.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}
+      </ul></div>
+      <div><h4>خدمات المصنع</h4><ul>
+        <li><a href="factory.html#cut">تقطيع</a></li><li><a href="factory.html#press">كبس</a></li>
+        <li><a href="factory.html#edge">شريط ٢ و٤ سم</a></li><li><a href="factory.html#cnc">حفر CNC</a></li>
+        <li><a href="rfq.html">طلب تسعير</a></li><li><a href="track.html">تتبع طلب</a></li>
+      </ul></div>
+      <div><h4>تواصل</h4><ul>
+        <li><a href="tel:${SITE.phone}">${SITE.phone}</a></li>
+        <li><a href="${wa('السلام عليكم')}" target="_blank" rel="noopener">واتساب مباشر</a></li>
+        <li>${SITE.address}</li>
+        <li>${SITE.hours}</li>
+        <li><a href="${SITE.mapUrl}" target="_blank" rel="noopener">افتح على الخريطة ↗</a></li>
+      </ul></div>
+    </div>
+    <div class="ftr-bot"><span>© ${new Date().getFullYear()} ${SITE.legal}. كل الحقوق محفوظة.</span>
+      <span>الأسعار على الموقع تقديرية — التسعير النهائي بعد المقاسات.</span></div>
+  </div></footer>
+  <a class="float-wa" href="${wa('السلام عليكم، عايز أستفسر عن موبيليات العبد')}" target="_blank" rel="noopener" aria-label="واتساب">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.5-5.8c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7 1-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.9.7 1.9.5 2.3.4a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.2-.2-.4-.3Z"/></svg>
+    <span>كلمنا واتساب</span></a>`;
+}
+
+function mount(active) {
+  const h = document.createElement('div'); h.innerHTML = header(active);
+  document.body.prepend(...h.childNodes);
+  const f = document.createElement('div'); f.innerHTML = footer();
+  document.body.append(...f.childNodes);
+  // theme
+  const saved = localStorage.getItem('abed_theme');
+  if (saved) document.documentElement.dataset.theme = saved;
+  const tb = $('#theme');
+  if (tb) tb.onclick = () => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+    localStorage.setItem('abed_theme', dark ? 'light' : 'dark');
+    tb.textContent = dark ? '☾' : '☀';
+  };
+  const dr = $('#drawer');
+  if ($('#burger')) $('#burger').onclick = () => dr.classList.add('open');
+  if ($('#drawerClose')) $('#drawerClose').onclick = () => dr.classList.remove('open');
+  const hdr = $('#hdr'), prog = $('#prog');
+  const onScroll = () => {
+    hdr.classList.toggle('is-stuck', window.scrollY > 30);
+    const max = document.body.scrollHeight - innerHeight;
+    prog.style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0) + ')';
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  // reveals
+  const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+  $$('.reveal').forEach((el, i) => { el.style.setProperty('--d', ((i % 4) * 0.08) + 's'); io.observe(el); });
+  // toast helper
+  window.toast = (m) => { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.append(t); } t.textContent = m; t.classList.add('show'); clearTimeout(window.__tt); window.__tt = setTimeout(() => t.classList.remove('show'), 2600); };
+}
+
+/* ---------- cards ---------- */
+function cardHTML(p) {
+  const price = p.priceFrom || fromPrice(p);
+  return `<article class="pcard reveal" data-id="${p.id}" data-cat="${p.cat}">
+    <a class="pcard-img" href="product.html?id=${p.id}" aria-label="${p.name}">
+      <img src="${img(p.imgs[0])}" alt="${p.name} — ${catName(p.cat)}" loading="lazy" width="800" height="680">
+      <span class="pcard-tag">${catName(p.cat)}</span></a>
+    <div class="pcard-body">
+      <h3><a href="product.html?id=${p.id}">${p.name}</a></h3>
+      <div class="pcard-meta"><span>${matName(p.material)}</span><span>${p.w}×${p.d}×${p.h} سم</span><span>${p.days}</span></div>
+      <div class="pcard-foot">
+        <div class="price">من ${fmt(price)} ج<small>تقديري — على حسب الخامة</small></div>
+        <div class="swatches">${p.colors.map(c => `<i class="sw" style="background:${c.hex}" title="${c.n}"></i>`).join('')}</div>
+      </div>
+    </div></article>`;
+}
+function renderGrid(el, list) { el.innerHTML = list.map(cardHTML).join(''); }
+
+/* ---------- catalog ---------- */
+function initCatalog() {
+  const grid = $('#grid'); if (!grid) return;
+  const state = { cat: 'all', mat: 'all', budget: 40000, sort: 'def', q: '' };
+  const budgetEl = $('#budget'), budgetOut = $('#budgetOut');
+  const render = () => {
+    let list = products();
+    if (state.cat !== 'all') list = list.filter(p => p.cat === state.cat);
+    if (state.mat !== 'all') list = list.filter(p => p.material === state.mat);
+    if (state.q) list = list.filter(p => (p.name + ' ' + p.desc).includes(state.q));
+    list = list.filter(p => fromPrice(p) <= state.budget);
+    if (state.sort === 'low') list.sort((a, b) => fromPrice(a) - fromPrice(b));
+    if (state.sort === 'high') list.sort((a, b) => fromPrice(b) - fromPrice(a));
+    $('#count').textContent = list.length + ' قطعة';
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><h3>مفيش قطع في النطاق ده</h3>
+        <p class="muted">وسّع الميزانية أو غيّر الخامة، وممكن نعملك القطعة على مقاسك — اسألنا على واتساب.</p>
+        <a class="btn btn-accent" href="${wa('السلام عليكم، عايز قطعة بميزانية محددة')}" target="_blank" rel="noopener">اسأل على واتساب</a></div>`;
+    } else renderGrid(grid, list);
+    // observe new cards
+    $$('.reveal', grid).forEach((el, i) => { el.style.setProperty('--d', ((i % 4) * .06) + 's'); setTimeout(() => el.classList.add('in'), 40 + i * 30); });
+  };
+  $$('[data-cat]').forEach(b => b.onclick = () => { $$('[data-cat]').forEach(x => x.classList.remove('on')); b.classList.add('on'); state.cat = b.dataset.cat; render(); });
+  $$('[data-mat]').forEach(b => b.onclick = () => { $$('[data-mat]').forEach(x => x.classList.remove('on')); b.classList.add('on'); state.mat = b.dataset.mat; render(); });
+  if (budgetEl) budgetEl.oninput = () => { state.budget = +budgetEl.value; budgetOut.textContent = 'لحد ' + fmt(state.budget) + ' ج'; render(); };
+  if ($('#sort')) $('#sort').onchange = e => { state.sort = e.target.value; render(); };
+  if ($('#q')) $('#q').oninput = e => { state.q = e.target.value.trim(); render(); };
+  const urlCat = new URLSearchParams(location.search).get('cat');
+  if (urlCat) { const b = $(`[data-cat="${urlCat}"]`); if (b) b.click(); }
+  render();
+}
+
+/* ---------- product page ---------- */
+function initProduct() {
+  const root = $('#pdp'); if (!root) return;
+  const id = new URLSearchParams(location.search).get('id');
+  const p = products().find(x => x.id === id) || products()[0];
+  document.title = p.name + ' — ' + SITE.brand;
+  let ci = 0;
+  const est = fromPrice(p);
+  root.innerHTML = `
+    <div class="pdp-gal">
+      <div class="pdp-main"><img id="mainImg" src="${img(p.imgs[0])}" alt="${p.name}" width="900" height="740"></div>
+      <div class="pdp-thumbs">${p.imgs.map((n, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${img(n)}" alt="" loading="lazy"></button>`).join('')}</div>
+    </div>
+    <div>
+      <div class="crumb"><a href="index.html">الرئيسية</a> / <a href="catalog.html">الكتالوج</a> / <span>${catName(p.cat)}</span></div>
+      <span class="eyebrow">${catName(p.cat)}</span>
+      <h1 style="margin:.7rem 0 1rem">${p.name}</h1>
+      <p class="lead">${p.desc}</p>
+      <div class="sw-row" id="colors">${p.colors.map((c, i) => `<button class="sw-lg ${i === 0 ? 'on' : ''}" data-hex="${c.hex}"><i style="background:${c.hex}"></i>${c.n}</button>`).join('')}</div>
+      <dl class="spec">
+        <dt>الخامة</dt><dd>${matName(p.material)}</dd>
+        <dt>المقاس</dt><dd>${p.w} × ${p.d} × ${p.h} سم (عرض × عمق × ارتفاع)</dd>
+        <dt>مدة التنفيذ</dt><dd>${p.days}</dd>
+        <dt>السعر التقديري</dt><dd>من ${fmt(est)} ج — بيتحدد نهائي بعد الخامة والمقاس</dd>
+      </dl>
+      <ul class="list-check">${(p.feats || []).map(f => `<li>${f}</li>`).join('')}</ul>
+      <div class="btn-row" style="margin-top:1.8rem">
+        <a class="btn btn-accent btn-lg" target="_blank" rel="noopener" id="askBtn" href="#">اطلب تسعير على واتساب</a>
+        <a class="btn btn-ghost btn-lg" href="tools.html">احسب التكلفة بنفسك</a>
+      </div>
+      <p class="note" style="margin-top:1.2rem">الصور توضيحية للشكل والتصنيف. القطعة بتتعمل على مقاسك، والأسعار تقديرية.</p>
+    </div>`;
+  const setImg = (i, hex) => {
+    ci = i;
+    const m = $('#mainImg');
+    m.src = img(p.imgs[i]);
+    m.style.filter = hex ? tint(hex) : 'none';
+  };
+  const tint = (hex) => {
+    // subtle colour preview: warm/cool shift via sepia+hue
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const lum = (r * .299 + g * .587 + b * .114) / 255;
+    const hue = Math.round((Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180 / Math.PI + 360) % 360);
+    return `saturate(${lum > .75 ? .75 : 1.15}) sepia(${lum > .7 ? .05 : .28}) hue-rotate(${hue - 30}deg) brightness(${lum > .7 ? 1.06 : 1})`;
+  };
+  $$('.pdp-thumbs button').forEach(b => b.onclick = () => { $$('.pdp-thumbs button').forEach(x => x.classList.remove('on')); b.classList.add('on'); setImg(+b.dataset.i); });
+  $$('#colors .sw-lg').forEach(b => b.onclick = () => {
+    $$('#colors .sw-lg').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    setImg(ci, b.dataset.hex);
+    $('#askBtn').href = wa(`السلام عليكم، عايز أعرف سعر «${p.name}» بلون ${b.textContent.trim()}.\nالمقاس: ${p.w}×${p.d}×${p.h} سم\nالخامة: ${matName(p.material)}`);
+  });
+  $('#askBtn').href = wa(`السلام عليكم، عايز أعرف سعر «${p.name}».\nالمقاس: ${p.w}×${p.d}×${p.h} سم\nالخامة: ${matName(p.material)}\nاللون: ${p.colors[0].n}`);
+}
+
+/* ---------- quote / rfq ---------- */
+function saveOrder(o) {
+  const s = loadState();
+  s.orders = s.orders || [];
+  s.orders.unshift(Object.assign({ at: new Date().toISOString(), code: 'AB-' + Math.floor(1000 + Math.random() * 9000) }, o));
+  saveState({ orders: s.orders });
+  return s.orders[0];
+}
+function initRFQ() {
+  const f = $('#rfq'); if (!f) return;
+  const files = [];
+  const drop = $('#fileDrop'), input = $('#fileInput'), list = $('#fileList');
+  if (drop) drop.onclick = () => input.click();
+  if (input) input.onchange = () => {
+    Array.from(input.files).forEach(f => files.push(f.name));
+    list.innerHTML = files.map(n => `<li><span>${n}</span><span class="muted">جاهز للإرسال</span></li>`).join('');
+  };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const d = new FormData(f);
+    const o = {
+      name: d.get('name'), phone: d.get('phone'), service: d.get('service'),
+      piece: d.get('piece'), material: d.get('material'), qty: d.get('qty'),
+      notes: d.get('notes'), files: files.slice()
+    };
+    const rec = saveOrder(o);
+    const msg = `السلام عليكم، طلب تسعير من موقع العبد:\n` +
+      `الاسم: ${o.name}\nالموبايل: ${o.phone}\nالخدمة: ${o.service}\n` +
+      `القطعة: ${o.piece || '—'}\nالخامة: ${o.material || '—'}\nالعدد: ${o.qty || '—'}\n` +
+      `ملاحظات: ${o.notes || '—'}\n` +
+      (o.files.length ? `الملفات اللي هبعتها: ${o.files.join('، ')}\n` : '') +
+      `كود الطلب: ${rec.code}`;
+    window.open(wa(msg), '_blank');
+    toast('اتسجل الطلب بكود ' + rec.code + ' — كمّل الإرسال على واتساب');
+    f.reset(); files.length = 0; if (list) list.innerHTML = '';
+  };
+}
