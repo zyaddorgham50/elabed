@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القطعة — موبليات العبد</title>
+<meta name="description" content="تفاصيل القطعة: الخامة، المقاس، الألوان المتاحة، مدة التنفيذ، والسعر التقديري — مع طلب تسعير مباشر على واتساب.">
+<meta name="theme-color" content="#191310">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23191310'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='%23f4ece2' font-family='sans-serif'>ع</text></svg>">
+</head>
+<body>
+<main>
+<div class="wrap pdp" id="pdp"></div>
+<section class="sec sec-sand"><div class="wrap">
+  <div class="sec-head"><div><span class="eyebrow">زيها كمان</span><h2 style="margin-top:.7rem">قطع قريبة من اختيارك.</h2></div>
+    <a class="btn btn-ghost" href="catalog.html">الكتالوج كله ←</a></div>
+  <div class="pgrid" id="related"></div>
+</div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+mount('catalog');
+initProduct();
+const id=new URLSearchParams(location.search).get('id');
+const cur=products().find(p=>p.id===id)||products()[0];
+const rel=products().filter(p=>p.cat===cur.cat&&p.id!==cur.id).concat(products().filter(p=>p.cat!==cur.cat)).slice(0,4);
+renderGrid($('#related'),rel);
+$$('#related .reveal').forEach((el,i)=>{el.style.setProperty('--d',(i*.06)+'s');setTimeout(()=>el.classList.add('in'),60+i*50)});
+</script>
+</body></html>
