@@ -289,3 +289,62 @@ function initRFQ() {
     f.reset(); files.length = 0; if (list) list.innerHTML = '';
   };
 }
+
+/* ---------- motion layer ---------- */
+function initMotion() {
+  // rotating seal in hero
+  const hero = document.querySelector('.hero');
+  if (hero && !hero.querySelector('.seal')) {
+    const seal = document.createElement('div');
+    seal.className = 'seal';
+    seal.setAttribute('aria-hidden', 'true');
+    seal.innerHTML = `<svg viewBox="0 0 100 100"><defs><path id="sealPath" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>
+      <text><textPath href="#sealPath" startOffset="0">موبليات العبد · من المصنع للبيت · خشب على المقاس ·</textPath></text></svg>
+      <span class="core">ع</span>`;
+    hero.appendChild(seal);
+  }
+  // header hide on scroll down / show on scroll up
+  const hdr = document.getElementById('hdr');
+  let last = 0;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (hdr) {
+      if (y > 320 && y > last + 6) hdr.classList.add('hide');
+      else if (y < last - 6 || y < 120) hdr.classList.remove('hide');
+    }
+    last = y;
+  }, { passive: true });
+
+  // parallax on media blocks
+  const medias = $$('.split-media img, .hero-bg img, .gal img, .ba img');
+  medias.forEach(m => { m.classList.add('par-i'); m.style.willChange = 'transform'; });
+  let raf = 0;
+  const runPar = () => {
+    raf = 0;
+    const vh = innerHeight;
+    medias.forEach(m => {
+      const r = m.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      const p = (r.top + r.height / 2 - vh / 2) / vh; // -1..1
+      m.style.transform = 'translate3d(0,' + (-p * 22).toFixed(2) + 'px,0) scale(1.06)';
+    });
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(runPar); }, { passive: true });
+  runPar();
+
+  // subtle tilt on cards (pointer only)
+  if (matchMedia('(hover:hover)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    $$('.pcard, .acard').forEach(card => {
+      card.classList.add('tilt');
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        const dx = (e.clientX - r.left) / r.width - .5;
+        const dy = (e.clientY - r.top) / r.height - .5;
+        card.style.transform = 'perspective(900px) rotateX(' + (-dy * 4).toFixed(2) + 'deg) rotateY(' + (dx * 5).toFixed(2) + 'deg) translateY(-4px)';
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    });
+  }
+}
+if (document.readyState !== 'loading') { try { initMotion(); } catch (e) { } }
+else addEventListener('DOMContentLoaded', () => { try { initMotion(); } catch (e) { } });
