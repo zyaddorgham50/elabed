@@ -68,7 +68,7 @@ function header(active) {
     <a class="logo" href="index.html"><span class="logo-mark">ع</span><span>${SITE.brand}<small>${SITE.tagline}</small></span></a>
     <nav class="nav">${NAV.map(([h, l, k]) => `<a href="${h}" class="${k === active ? 'on' : ''}">${l}</a>`).join('')}</nav>
     <div class="hdr-act">
-      <button class="icon-btn" id="theme" aria-label="تغيير الوضع">${t ? '☀' : '☾'}</button>
+      <button class="icon-btn" id="theme" aria-label="تغيير الوضع">${t ? "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4'/></svg>" : "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6'><path d='M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z'/></svg>"}</button>
       <a class="btn btn-accent btn-sm" href="${wa('السلام عليكم، عايز أستفسر عن موبيليات العبد')}" target="_blank" rel="noopener">واتساب</a>
       <button class="icon-btn burger" id="burger" aria-label="القائمة">☰</button>
     </div>
@@ -129,7 +129,7 @@ function mount(active) {
     const dark = document.documentElement.dataset.theme === 'dark';
     document.documentElement.dataset.theme = dark ? 'light' : 'dark';
     localStorage.setItem('abed_theme', dark ? 'light' : 'dark');
-    tb.textContent = dark ? '☾' : '☀';
+    tb.innerHTML = dark ? "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6'><path d='M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z'/></svg>" : "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4'/></svg>";
   };
   const dr = $('#drawer');
   if ($('#burger')) $('#burger').onclick = () => dr.classList.add('open');
