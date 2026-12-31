@@ -546,6 +546,27 @@ else { try { initRoom3D(); } catch (e) { } }
     const span = sec.offsetHeight - vh;
     if (span <= 0) return;
     const p = Math.max(0, Math.min(1, -sec.getBoundingClientRect().top / span));
+    if (Math.abs(p - cur) > 0.002) {
+      cur = p; sec.style.setProperty('--p', p.toFixed(3));
+      const cards = sec.querySelectorAll('.cr-c');
+      for (let i = 0; i < cards.length; i++) cards[i].style.zIndex = String(200 - Math.round(Math.abs(i - p * (cards.length - 1)) * 20));
+    }
+  };
+  onFrame(update);
+  update();
+})();
+
+/* the workshop carousel: scroll turns a real 3D ring (enhancement only) */
+(() => {
+  const sec = document.getElementById('cr');
+  if (!sec) return;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  let cur = -1;
+  const update = () => {
+    const vh = innerHeight;
+    const span = sec.offsetHeight - vh;
+    if (span <= 0) return;
+    const p = Math.max(0, Math.min(1, -sec.getBoundingClientRect().top / span));
     if (Math.abs(p - cur) > 0.002) { cur = p; sec.style.setProperty('--p', p.toFixed(3)); }
   };
   onFrame(update);
