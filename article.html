@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقال — موبليات العبد</title>
+<meta name="description" content="مقالات عن الخامات والمقاسات وحساب التكلفة من مصنع العبد.">
+<meta name="theme-color" content="#191310">
+<link rel="preload" href="fonts/plex400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23191310'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='%23f4ece2' font-family='sans-serif'>ع</text></svg>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="موبليات العبد">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="مقال — موبليات العبد">
+<meta property="og:description" content="مقالات عن الخامات والمقاسات وحساب التكلفة من مصنع العبد.">
+<meta property="og:url" content="https://zyaddorgham50.github.io/elabed/article.html">
+<meta property="og:image" content="https://zyaddorgham50.github.io/elabed/img/work-texture.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:alt" content="موبليات العبد — أسيوط">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zyaddorgham50.github.io/elabed/img/work-texture.webp">
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<header class="hdr" id="hdr"><div class="wrap hdr-in">
+  <a class="logo" href="index.html"><span class="logo-mark">ع</span><span>موبليات العبد<small>شركة العبد للصناعات الخشبية والموبيليا</small></span></a>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="catalog.html">الكتالوج</a><a href="factory.html">المصنع</a><a href="showroom.html">المعرض ٣٦٠°</a><a href="portfolio.html">سابقة أعمال</a><a href="tools.html">الحاسبة</a><a href="blog.html" class="on">مقالات</a><a href="contact.html">تواصل</a></nav>
+  <div class="hdr-act">
+    <button class="icon-btn" id="theme" aria-label="تغيير الوضع"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6'><path d='M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z'/></svg></button>
+    <a class="btn btn-accent btn-sm" href="https://wa.me/201098031715?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%88%D8%A8%D9%8A%D9%84%D9%8A%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D8%A8%D8%AF" target="_blank" rel="noopener">واتساب</a>
+    <button class="icon-btn burger" id="burger" aria-label="القائمة">☰</button>
+  </div>
+</div></header>
+<noscript><div class="ns-nav" role="navigation" aria-label="قائمة الصفحات"><a href="index.html">الرئيسية</a><a href="catalog.html">الكتالوج</a><a href="factory.html">المصنع</a><a href="showroom.html">المعرض ٣٦٠°</a><a href="portfolio.html">سابقة أعمال</a><a href="tools.html">الحاسبة</a><a href="blog.html">مقالات</a><a href="contact.html">تواصل</a></div></noscript>
+
+<main>
+<article class="wrap narrow" id="art" style="padding-block:7.5rem 3rem"><div class="art-fallback"><h1>مقالات موبليات العبد</h1><p class="lead">بنكتب هنا عن الخامات، والتفصيل على المقاس، وإزاي تختار قطعة تعيش معاك سنين. لو المقال مش ظاهر عندك، افتح صفحة المقالات واختار من القائمة.</p><p><a class="btn btn-accent" href="blog.html">كل المقالات</a></p></div></article>
+<section class="sec sec-sand"><div class="wrap">
+  <div class="sec-head"><div><span class="eyebrow">اقرأ كمان</span><h2 style="margin-top:.7rem">مقالات تانية.</h2></div></div>
+  <div class="acards" id="more"></div>
+</div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/live.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+mount('blog');
+const id=new URLSearchParams(location.search).get('id');
+const a=ARTICLES.find(x=>x.id===id)||ARTICLES[0];
+document.title=a.title+' — موبليات العبد';
+$('#art').innerHTML=`<div class="crumb"><a href="index.html">الرئيسية</a> / <a href="blog.html">مقالات</a> / <span>${a.k}</span></div>
+  <span class="eyebrow">${a.k}</span>
+  <h1 style="font-size:clamp(1.6rem,3.4vw,2.6rem);margin:.7rem 0 1rem">${a.title}</h1>
+  <p class="lead" style="font-size:1.1rem">${a.excerpt}</p>
+  <div class="split-media" style="margin:1.6rem 0"><img src="${img(a.img)}" alt="${a.title}" loading="lazy"></div>
+  ${a.body.map(p=>`<p style="font-size:1.02rem;line-height:1.95">${p}</p>`).join('')}
+  <div id="adSlot" style="margin:1.6rem 0"></div>
+  <div class="cta-band" style="margin-top:2.4rem;grid-template-columns:1fr">
+    <div><h2 style="font-size:1.5rem">عايز تحسب قطعتك؟</h2>
+    <p class="lead" style="margin-top:.6rem">الحاسبة بتطلعلك نطاق سعري في دقيقة، وممكن تبعتهولنا على واتساب.</p></div>
+    <div class="btn-row"><a class="btn btn-light" href="tools.html">حاسبة التكلفة</a>
+      <a class="btn btn-ghost" style="color:var(--on-dark);border-color:rgba(244,236,226,.35)" target="_blank" rel="noopener" href="https://wa.me/201098031715?text=${encodeURIComponent('السلام عليكم، قريت مقال: '+a.title)}">اسأل على واتساب</a></div>
+  </div>`;
+const ads=(loadState().ads||AD_SLOTS).filter(x=>x.on);
+if(ads.length)$('#adSlot').innerHTML=ads.map(x=>`<div class="ad"><div><b>${x.title}</b><br><span>${x.text}</span></div><span class="ad-tag">إعلان</span></div>`).join('');
+$('#more').innerHTML=ARTICLES.filter(x=>x.id!==a.id).slice(0,3).map(x=>`<a class="acard" href="article.html?id=${x.id}">
+  <div class="im"><img src="${img(x.img)}" alt="${x.title}" loading="lazy"></div>
+  <div class="bd"><span class="k">${x.k}</span><h3>${x.title}</h3><p>${x.excerpt}</p></div></a>`).join('');
+</script>
+</body></html>
