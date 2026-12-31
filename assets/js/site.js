@@ -505,9 +505,12 @@ else { try { initRoom3D(); } catch (e) { } }
     const update = () => {
       raf = null;
       if (!visible) return;
-      const r = stage.getBoundingClientRect();
       const vh = innerHeight;
-      const p = Math.max(0, Math.min(1, (vh * 0.92 - r.top) / (vh * 0.85)));
+      const top = stage.getBoundingClientRect().top + scrollY;
+      const maxY = Math.max(0, document.documentElement.scrollHeight - vh);
+      const startY = Math.max(0, top - vh * 0.92);
+      const endY = Math.min(top - vh * 0.32, maxY);
+      const p = endY <= startY ? 1 : Math.max(0, Math.min(1, (scrollY - startY) / (endY - startY)));
       if (Math.abs(p - cur) > 0.004) { cur = p; stage.style.setProperty('--p', p.toFixed(3)); }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
