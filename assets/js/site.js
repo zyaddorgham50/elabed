@@ -21,6 +21,7 @@ function wa(text) {
   return 'https://wa.me/' + SITE.wa + '?text=' + encodeURIComponent(text);
 }
 function img(name) { return 'img/' + name + '.webp'; }
+function imgs(name) { return 'img/s/' + name + '.webp'; }
 function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : id; }
 function matName(id) { return (MATERIALS[id] || {}).name || id; }
 
@@ -156,7 +157,7 @@ function cardHTML(p) {
   const price = p.priceFrom || fromPrice(p);
   return `<article class="pcard reveal" data-id="${p.id}" data-cat="${p.cat}">
     <a class="pcard-img" href="product.html?id=${p.id}" aria-label="${p.name}">
-      <img src="${img(p.imgs[0])}" alt="${p.name} — ${catName(p.cat)}" loading="lazy" width="800" height="680">
+      <img src="${imgs(p.imgs[0])}" alt="${p.name} — ${catName(p.cat)}" loading="lazy" width="520" height="440">
       <span class="pcard-tag">${catName(p.cat)}</span></a>
     <div class="pcard-body">
       <h3><a href="product.html?id=${p.id}">${p.name}</a></h3>
@@ -212,7 +213,7 @@ function initProduct() {
   root.innerHTML = `
     <div class="pdp-gal">
       <div class="pdp-main"><img id="mainImg" src="${img(p.imgs[0])}" alt="${p.name}" width="900" height="740"></div>
-      <div class="pdp-thumbs">${p.imgs.map((n, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${img(n)}" alt="" loading="lazy"></button>`).join('')}</div>
+      <div class="pdp-thumbs">${p.imgs.map((n, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${imgs(n)}" alt="" loading="lazy"></button>`).join('')}</div>
     </div>
     <div>
       <div class="crumb"><a href="index.html">الرئيسية</a> / <a href="catalog.html">الكتالوج</a> / <span>${catName(p.cat)}</span></div>
