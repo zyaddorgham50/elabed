@@ -496,4 +496,29 @@ else { try { initRoom3D(); } catch (e) { } }
     }, { rootMargin: '400px 0px' });
     els.forEach(el => io.observe(el));
   })();
+
+  // assemble-on-scroll: one property write per frame, transforms only
+  (() => {
+    const stage = document.getElementById('asmStage');
+    if (!stage) return;
+    let raf = null, visible = false, cur = -1;
+    const update = () => {
+      raf = null;
+      if (!visible) return;
+      const r = stage.getBoundingClientRect();
+      const vh = innerHeight;
+      const p = Math.max(0, Math.min(1, (vh * 0.92 - r.top) / (vh * 0.85)));
+      if (Math.abs(p - cur) > 0.004) { cur = p; stage.style.setProperty('--p', p.toFixed(3)); }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll, { passive: true });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => {
+        visible = es[0].isIntersecting;
+        if (visible) update();
+      }, { rootMargin: '20% 0px' }).observe(stage);
+    } else { visible = true; }
+    update();
+  })();
 })();
