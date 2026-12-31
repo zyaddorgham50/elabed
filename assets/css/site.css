@@ -533,7 +533,7 @@ body{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
   background:radial-gradient(320px circle at var(--gx,70%) var(--gy,40%),rgba(201,138,75,.35),transparent 65%);
   transition:opacity .6s}
 .hero-in{position:relative;z-index:2}
-.wsplit span{display:inline-block;overflow:hidden;vertical-align:bottom}
+.wsplit span{display:inline-block;overflow:hidden;vertical-align:bottom;padding-block:.16em .1em;margin-block:-.16em -.1em}
 .wsplit span i{display:inline-block;font-style:normal;transform:translateY(105%);opacity:0;
   transition:transform .9s var(--ease),opacity .9s var(--ease);transition-delay:calc(var(--wi,0)*.045s)}
 .wsplit.in span i{transform:translateY(0);opacity:1}
