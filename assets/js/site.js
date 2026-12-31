@@ -479,3 +479,31 @@ else { try { initRoom3D(); } catch (e) { } }
     raf = requestAnimationFrame(() => { raf = 0; bar.classList.toggle('show', scrollY > 220); });
   }, { passive: true });
 })();
+
+/* nav: 360 showroom entry (added without touching NAV) */
+(function(){
+  const _m = mount;
+  mount = function(a){
+    _m(a);
+    const add = (root, sel) => {
+      if(!root) return;
+      if(root.querySelector('a[href="showroom.html"]')) return;
+      const a2 = document.createElement('a');
+      a2.href = 'showroom.html';
+      a2.textContent = 'المعرض ٣٦٠°';
+      const links = [...root.querySelectorAll('a')];
+      const after = links.find(x => (x.getAttribute('href')||'').includes('portfolio'));
+      if(after && after.parentElement === root) root.insertBefore(a2, after);
+      else root.appendChild(a2);
+    };
+    add(document.querySelector('.nav'));
+    document.querySelectorAll('.drawer a, .mnav a, .menu a').forEach(()=>{});
+    const drawer = document.querySelector('.drawer nav, .drawer ul, .mob-menu nav, .mob-menu ul');
+    if(drawer){
+      const li = document.createElement('li');
+      const a3 = document.createElement('a');
+      a3.href='showroom.html'; a3.textContent='المعرض ٣٦٠°';
+      li.appendChild(a3); drawer.appendChild(li);
+    }
+  };
+})();
