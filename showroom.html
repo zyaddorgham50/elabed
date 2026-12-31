@@ -195,6 +195,20 @@ mount('catalog');
   const stopDrift=()=>{ clearTimeout(drift); clearInterval(drift); };
   ['pointerdown','touchstart','keydown','wheel'].forEach(ev=>addEventListener(ev,stopDrift,{once:true,passive:true}));
   setRY(0);
+  // scroll turns the room: the page's own scroll drives the panorama, drag still overrides
+  (()=>{
+    const sec=document.getElementById('sr');
+    let lastY=scrollY, seen=false;
+    addEventListener('scroll',()=>{
+      if(drag){ lastY=scrollY; return; }
+      const dy=scrollY-lastY; lastY=scrollY;
+      const r=sec.getBoundingClientRect();
+      if(r.bottom<0 || r.top>innerHeight) return;
+      if(!dy) return;
+      if(!seen){ seen=true; stopDrift(); }
+      setRY(ry + Math.max(-24,Math.min(24,dy)) * 0.28);
+    },{passive:true});
+  })();
 })();
 </script>
 </body></html>
