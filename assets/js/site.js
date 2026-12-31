@@ -370,10 +370,17 @@ function initMotion2() {
   // 2) clip reveals on media
   const media = $$('.split-media, .pdp-main, .gal a, .ba');
   media.forEach(m => m.classList.add('clip'));
+  // already in view at load: reveal now, never leave media hidden
+  const inView = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight * .95 && r.bottom > 0; };
+  media.forEach(m => { if (inView(m)) m.classList.add('in'); });
   const ioC = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); ioC.unobserve(e.target); }
   }), { threshold: .15 });
-  media.forEach(m => ioC.observe(m));
+  media.forEach(m => { if (!m.classList.contains('in')) ioC.observe(m); });
+  // safety net: nothing stays invisible
+  const net = () => $$('.clip:not(.in)').forEach(m => { if (inView(m)) m.classList.add('in'); });
+  setTimeout(net, 900); setTimeout(net, 2200);
+  addEventListener('scroll', net, { passive: true });
 
   // 3) hero pointer glow + scroll parallax of hero content
   const hero = document.querySelector('.hero');
