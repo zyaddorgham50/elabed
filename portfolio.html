@@ -66,8 +66,8 @@
     <div class="sec-head"><div><span class="eyebrow">قبل وبعد</span><h2 style="margin-top:.7rem">نفس المكان، قطعة تانية.</h2></div>
       <p class="lead" style="max-width:34ch">اسحب الخط في النص.</p></div>
     <div class="ba" id="ba2" style="max-width:900px">
-      <img src="img/work-cabinet.webp" alt="قبل" loading="lazy">
-      <img class="after" src="img/cat-bedroom.webp" alt="بعد" loading="lazy">
+      <img src="img/s/work-cabinet.webp" alt="قبل" loading="lazy">
+      <img class="after" src="img/s/cat-bedroom.webp" alt="بعد" loading="lazy">
       <span class="ba-lbl a">بعد</span><span class="ba-lbl b">قبل</span>
       <div class="handle"></div>
       <input type="range" min="0" max="100" value="45" aria-label="قارن">
@@ -102,7 +102,7 @@ const WORKS=[
 function paint(k){
   const list = k==='all'?WORKS:WORKS.filter(w=>w.k===k);
   $('#pGrid').innerHTML = list.map(w=>`<article class="pcard reveal in">
-    <div class="pcard-img"><img src="${img(w.i)}" alt="${w.t}" loading="lazy"><span class="pcard-tag">${catName(w.k)}</span></div>
+    <div class="pcard-img"><img src="${imgs(w.i)}" alt="${w.t}" loading="lazy"><span class="pcard-tag">${catName(w.k)}</span></div>
     <div class="pcard-body"><h3>${w.t}</h3><p class="muted" style="font-size:.88rem;margin:0">${w.d}</p></div></article>`).join('');
 }
 $$('[data-k]').forEach(b=>b.onclick=()=>{$$('[data-k]').forEach(x=>x.classList.remove('on'));b.classList.add('on');paint(b.dataset.k)});
