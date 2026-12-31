@@ -139,7 +139,7 @@ mount('catalog');
   PANELS.forEach((p,i)=>{
     const d=document.createElement('div');
     d.className='sr-panel';
-    d.style.backgroundImage=`url('img/${p.img}')`;
+    d.style.backgroundImage=`url('img/s/${p.img}')`;
     d.style.transform=`rotateY(${i*STEP}deg) translateZ(${R}px)`;
     (p.hs||[]).forEach(h=>{
       const b=document.createElement('button');
@@ -160,7 +160,7 @@ mount('catalog');
   function paint(){
     const k=Math.round(norm(-ry)/STEP)%N;
     [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===k));
-    if(k!==bgk){ bgk=k; if(bg) bg.style.backgroundImage=`url('img/${PANELS[k].img}')`; }
+    if(k!==bgk){ bgk=k; if(bg) bg.style.backgroundImage=`url('img/s/${PANELS[k].img}')`; }
   }
   const step=()=>{ vel*=.94; setRY(ry+vel); if(Math.abs(vel)>0.02) raf=requestAnimationFrame(step); else {raf=null; settle();} };
   function settle(){ // ease to nearest panel
