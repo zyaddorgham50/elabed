@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جولة ٣٦٠° في المعرض — موبليات العبد</title>
+<meta name="description" content="لفة كاملة جوّه معرض موبليات العبد في أسيوط: اسحب بإيدك ولف حوالين الغرف، دوس على أي قطعة تشوفها بالتفصيل.">
+<meta property="og:title" content="جولة ٣٦٠° في المعرض — موبليات العبد">
+<meta property="og:description" content="لفة كاملة جوّه المعرض: اسحب ولف حوالين الغرف، ودوس على القطعة اللي تعجبك.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zyaddorgham50.github.io/elabed/showroom.html">
+<meta property="og:image" content="https://zyaddorgham50.github.io/elabed/img/hero-bedroom.webp">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+/* ===== 360 showroom ===== */
+.sr{position:relative;height:100svh;min-height:560px;overflow:hidden;color:#f4ece2;touch-action:pan-y;
+  background:radial-gradient(ellipse at 50% 42%,#241a14 0%,#0e0a08 62%,#080605 100%)}
+.sr-stage{position:absolute;inset:0;perspective:2600px;perspective-origin:50% 52%;cursor:grab}
+.sr-stage:active{cursor:grabbing}
+.sr-pano{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;
+  transform:translate(-50%,-50%) scale(1.08) translateZ(-40px) rotateX(-4deg) rotateY(var(--ry,0deg))}
+.sr-panel{position:absolute;width:var(--pw,760px);height:var(--ph,520px);left:calc(var(--pw,760px)/-2);top:calc(var(--ph,520px)/-2);overflow:hidden;
+  backface-visibility:hidden;background-size:cover;background-position:center;
+  box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.sr-panel::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(8,5,4,.72),rgba(8,5,4,.06) 55%,rgba(8,5,4,.5))}
+.sr-hs{position:absolute;z-index:3;display:flex;align-items:center;gap:.5rem;border:0;cursor:pointer;
+  background:rgba(12,8,6,.55);color:#f6efe6;padding:.5rem .9rem .5rem .6rem;border-radius:100px;
+  font:600 .82rem/1 'IBM Plex Sans Arabic',system-ui,sans-serif;backdrop-filter:blur(6px);
+  box-shadow:0 8px 24px -10px rgba(0,0,0,.9);transition:transform .3s,background .3s}
+.sr-hs i{width:9px;height:9px;border-radius:50%;background:#c98a4b;box-shadow:0 0 0 0 rgba(201,138,75,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,138,75,.55)}70%{box-shadow:0 0 0 12px rgba(201,138,75,0)}100%{box-shadow:0 0 0 0 rgba(201,138,75,0)}}
+.sr-hs:hover{transform:scale(1.06);background:rgba(201,138,75,.9)}
+.sr-bg{position:absolute;inset:-8%;background-size:cover;background-position:center;
+  filter:blur(34px) brightness(.42) saturate(.9);transform:scale(1.1);transition:background-image .4s}
+.sr-hud{position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(6,4,3,.75) 100%)}
+.sr-top{position:absolute;inset-block-start:0;inset-inline:0;padding:clamp(4.5rem,9vw,6rem) clamp(1rem,4vw,3rem) 3rem;
+  background:linear-gradient(rgba(8,5,4,.85),rgba(8,5,4,.25) 60%,transparent);
+  display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;z-index:6}
+.sr-title h1{font-size:clamp(1.5rem,4.6vw,2.6rem);margin:.4rem 0 .5rem;line-height:1.15}
+.sr-title p{max-width:34ch;color:rgba(244,236,226,.78);font-size:.95rem;line-height:1.7}
+.sr-compass{width:60px;height:60px;flex:none;position:relative;border-radius:50%;
+  border:1px solid rgba(244,236,226,.28);display:grid;place-items:center;background:rgba(10,7,5,.45);backdrop-filter:blur(4px)}
+.sr-compass b{font-size:.68rem;letter-spacing:.14em;color:rgba(244,236,226,.7);position:absolute}
+.sr-compass b:nth-child(1){top:6px}.sr-compass b:nth-child(2){bottom:6px}
+.sr-compass span{width:2px;height:24px;background:linear-gradient(#c98a4b,rgba(201,138,75,0));transform:rotate(var(--needle,0deg));transform-origin:50% 100%;position:absolute;bottom:50%;border-radius:2px}
+.sr-bottom{position:absolute;inset-block-end:0;inset-inline:0;z-index:6;padding:0 clamp(1rem,4vw,3rem) calc(1.4rem + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:1rem;justify-content:space-between}
+.sr-dots{display:flex;gap:.4rem;align-items:center}
+.sr-dots i{width:7px;height:7px;border-radius:50%;background:rgba(244,236,226,.3);transition:.3s}
+.sr-dots i.on{background:#c98a4b;transform:scale(1.5)}
+.sr-hint{font-size:.78rem;color:rgba(244,236,226,.6);display:flex;align-items:center;gap:.45rem}
+.sr-btn{border:1px solid rgba(244,236,226,.3);background:rgba(10,7,5,.5);color:#f4ece2;border-radius:100px;
+  padding:.55rem 1rem;font:600 .8rem 'IBM Plex Sans Arabic',system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.sr-btn:hover{border-color:#c98a4b;color:#e8c9a0}
+@media (max-width:640px){
+  .sr-hs{font-size:.72rem;padding:.4rem .7rem .4rem .5rem}
+  .sr-dots{display:none}
+  .sr-title p{display:none}
+}
+@media (prefers-reduced-motion:reduce){.sr-hs i{animation:none}}
+.sr-fallback{display:none}
+</style>
+</head>
+<body>
+<main>
+<section class="sr" id="sr">
+  <div class="sr-bg" id="srbg"></div>
+  <div class="sr-stage" id="stage">
+    <div class="sr-pano" id="pano">
+    </div>
+  </div>
+  <div class="sr-hud"></div>
+  <div class="sr-top">
+    <div class="sr-title">
+      <span class="eyebrow" style="color:#e8c9a0">جولة المعرض</span>
+      <h1>لفة ٣٦٠° جوّه المعرض.</h1>
+      <p>اسحب بإيدك يمين أو شمال ولف حوالين الغرف. دوس على أي قطعة عشان تشوفها بالتفصيل.</p>
+    </div>
+    <div class="sr-compass" aria-hidden="true"><b>ش</b><span id="needle"></span><b>ج</b></div>
+  </div>
+  <div class="sr-bottom">
+    <div class="sr-hint"><span aria-hidden="true">↔</span> اسحب لتدور</div>
+    <div class="sr-dots" id="dots"></div>
+    <button class="sr-btn" id="reset" type="button">رجّعني للبداية</button>
+  </div>
+</section>
+<noscript>
+  <div class="wrap sec" style="padding-block:2rem">
+    <h2>شوف المعرض بالصور</h2>
+    <div class="pgrid">
+      <a class="pcard" href="catalog.html"><div class="pcard-img"><img src="img/cat-bedroom.webp" alt="غرف نوم"></div><div class="pcard-b"><h3>غرف نوم</h3></div></a>
+      <a class="pcard" href="catalog.html"><div class="pcard-img"><img src="img/cat-wardrobe.webp" alt="دواليب"></div><div class="pcard-b"><h3>دواليب</h3></div></a>
+      <a class="pcard" href="catalog.html"><div class="pcard-img"><img src="img/cat-living.webp" alt="أنتريهات"></div><div class="pcard-b"><h3>أنتريهات</h3></div></a>
+    </div>
+  </div>
+</noscript>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+mount('catalog');
+(function(){
+  const pano=document.getElementById('pano'), stage=document.getElementById('stage'),
+        needle=document.getElementById('needle'), dots=document.getElementById('dots'), sr=document.getElementById('sr');
+  if(!pano) return;
+  const PANELS=[
+    {img:'hero-bedroom.webp',  hs:[{t:'غرفة نوم كلاسيك', x:'52%', y:'64%', id:'p1'}]},
+    {img:'cat-bedroom.webp',   hs:[{t:'غرفة نوم أطفال', x:'46%', y:'62%', id:'p2'}]},
+    {img:'cat-wardrobe.webp',  hs:[{t:'دولاب ٦ ضلفة', x:'50%', y:'58%', id:'p3'}]},
+    {img:'work-dining.webp',   hs:[{t:'سفرة ٨ كراسي', x:'44%', y:'58%', id:'p7'}]},
+    {img:'work-cabinet.webp',  hs:[{t:'وحدة مكتبة وتخزين', x:'54%', y:'56%', id:'p9'}]},
+    {img:'factory-room.webp',  hs:[{t:'جوّه المصنع', x:'50%', y:'55%', href:'factory.html'}]},
+    {img:'work-dining2.webp',  hs:[{t:'سفرة خشب زان', x:'46%', y:'56%', id:'p8'}]},
+    {img:'hero-modern.webp',   hs:[{t:'أنتريه مودرن', x:'52%', y:'58%', id:'p5'}]}
+  ];
+  const N=PANELS.length, STEP=360/N;
+  const vw=innerWidth, vh=innerHeight;
+  const FOV=Math.PI*42/180;                        // what the phone sees across the room
+  const R=Math.round((vw*0.5)/Math.tan(FOV/2));    // camera distance from the wall
+  const PW=Math.round(2*R*Math.tan(Math.PI/N)*1.02); // panels tile the circle with 2% overlap
+  const PH=Math.round(PW*1.0);
+  pano.style.setProperty('--pw',PW+'px'); pano.style.setProperty('--ph',PH+'px');
+  let ry=0, vel=0, drag=false, lastX=0, lastT=0, raf=null, idle=0;
+
+  PANELS.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='sr-panel';
+    d.style.backgroundImage=`url('img/${p.img}')`;
+    d.style.transform=`rotateY(${i*STEP}deg) translateZ(${R}px)`;
+    (p.hs||[]).forEach(h=>{
+      const b=document.createElement('button');
+      b.className='sr-hs'; b.type='button';
+      b.style.left=h.x; b.style.top=h.y;
+      b.innerHTML=`<i></i>${h.t}`;
+      b.onclick=e=>{ e.stopPropagation(); location.href = h.href || ('product.html?id='+h.id); };
+      d.appendChild(b);
+    });
+    pano.appendChild(d);
+    const dot=document.createElement('i'); dots.appendChild(dot);
+  });
+
+  const setRY=v=>{ ry=v; pano.style.setProperty('--ry',ry+'deg'); needle.style.setProperty('--needle',(-ry)+'deg'); paint(); };
+  const norm=a=>((a%360)+360)%360;
+  const bg=document.getElementById('srbg');
+  let bgk=-1;
+  function paint(){
+    const k=Math.round(norm(-ry)/STEP)%N;
+    [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===k));
+    if(k!==bgk){ bgk=k; if(bg) bg.style.backgroundImage=`url('img/${PANELS[k].img}')`; }
+  }
+  const step=()=>{ vel*=.94; setRY(ry+vel); if(Math.abs(vel)>0.02) raf=requestAnimationFrame(step); else {raf=null; settle();} };
+  function settle(){ // ease to nearest panel
+    const target=Math.round(ry/STEP)*STEP, from=ry; let t0=performance.now();
+    const tick=now=>{ const k=Math.min(1,(now-t0)/420), e=1-Math.pow(1-k,3);
+      setRY(from+(target-from)*e); if(k<1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  const down=x=>{ drag=true; lastX=x; lastT=performance.now(); vel=0; if(raf){cancelAnimationFrame(raf);raf=null;} };
+  const move=x=>{ if(!drag) return; const dx=x-lastX, now=performance.now();
+    lastX=x; vel=dx*0.55; setRY(ry+dx*0.35); lastT=now; };
+  const up=()=>{ if(!drag) return; drag=false; if(Math.abs(vel)>0.3){ if(!raf) raf=requestAnimationFrame(step);} else settle(); };
+
+  stage.addEventListener('pointerdown',e=>{ stage.setPointerCapture(e.pointerId); down(e.clientX); });
+  stage.addEventListener('pointermove',e=>move(e.clientX));
+  stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);
+  stage.addEventListener('touchstart',e=>{ if(e.touches.length===1) down(e.touches[0].clientX); },{passive:true});
+  stage.addEventListener('touchmove',e=>{ if(e.touches.length===1) move(e.touches[0].clientX); },{passive:true});
+  stage.addEventListener('touchend',up);
+  addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'){ setRY(ry-STEP); }
+    if(e.key==='ArrowRight'){ setRY(ry+STEP); }
+  });
+  document.getElementById('reset').onclick=()=>{ const from=ry; let t0=performance.now();
+    const tick=now=>{ const k=Math.min(1,(now-t0)/600), e=1-Math.pow(1-k,3); setRY(from*(1-e));
+      if(k<1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
+  // gentle auto-drift until first touch, so the room reads as alive
+  let drift=setTimeout(()=>{ drift=setInterval(()=>{ if(!drag && !raf){ setRY(ry-0.12); } },32); },2600);
+  const stopDrift=()=>{ clearTimeout(drift); clearInterval(drift); };
+  ['pointerdown','touchstart','keydown','wheel'].forEach(ev=>addEventListener(ev,stopDrift,{once:true,passive:true}));
+  setRY(0);
+})();
+</script>
+</body></html>
