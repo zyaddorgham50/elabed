@@ -131,27 +131,18 @@
 <section class="sec">
   <div class="wrap">
     <div class="sec-head">
-      <div><span class="eyebrow">شوفها ٣٦٠°</span><h2 style="margin-top:.8rem">لُف الدولاب بإيدك.</h2></div>
-      <p class="lead" style="max-width:34ch">اسحب بإيدك يمين وشمال، وغيّر لون الخشب وشوف الشكل قبل ما تطلب.</p>
+      <div><span class="eyebrow">من شغلنا</span><h2 style="margin-top:.8rem">الدولاب على الحيطة.</h2></div>
+      <p class="lead" style="max-width:34ch">قطعة حقيقية خرجت من الورشة، بنفس الخامات اللي هتختارها.</p>
     </div>
     <div class="split">
-      <div class="scene3d" id="scene3d">
-        <div class="obj3d" id="obj3d">
-          <div class="face f-front"><span class="handle"></span><span class="handle h2"></span></div>
-          <div class="face f-back"></div>
-          <div class="face f-left"></div>
-          <div class="face f-right"></div>
-          <div class="face f-top"></div>
-          <div class="face f-bottom"></div>
-          <div class="obj3d-shadow"></div>
-        </div>
-        <span class="scene-hint">اسحب للف ↻</span>
-      </div>
+      <figure class="shot">
+        <img src="img/cat-wardrobe.webp" alt="دولاب سحاب من تنفيذنا" width="900" height="740" loading="lazy">
+        <span class="scene-hint">من شغلنا</span>
+      </figure>
       <div>
         <h3 style="font-size:1.3rem">دولاب سحاب — من الأرض للسقف</h3>
-        <p class="lead" style="font-size:1rem">نفس الدولاب اللي في الكتالوج. اختار اللون هنا، وبعدين افتح صفحته واطلب تسعير على واتساب.</p>
-        <div class="sw-row" id="objColors"></div>
-        <dl class="spec">
+        <p class="lead" style="font-size:1rem">نفس الدولاب اللي في الكتالوج — افتح صفحته، اختار اللون والخامة، واطلب تسعير على واتساب.</p>
+                <dl class="spec">
           <dt>الخامة</dt><dd>كنتر ميلامين / MDF</dd>
           <dt>المقاس</dt><dd>يتعمل على عرض الحيطة وارتفاعها</dd>
           <dt>الأبواب</dt><dd>سحاب — مرايا اختيارية</dd>
@@ -335,22 +326,5 @@ function mini(){
 miniType.onclick=e=>{const b=e.target.closest('button');if(!b)return;miniType.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mt=b.dataset.t;mini();};
 miniMat.onclick=e=>{const b=e.target.closest('button');if(!b)return;miniMat.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mm=b.dataset.m;mini();};
 $('#miniW').oninput=mini; mini();
-// 3D object
-(function(){
-  const obj=$('#obj3d'), scene=$('#scene3d'); if(!obj) return;
-  let ry=-24, rx=-8, drag=false, px=0, py=0, auto=0.12;
-  const apply=()=>{obj.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;};
-  apply();
-  scene.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;scene.setPointerCapture(e.pointerId);auto=0;});
-  scene.addEventListener('pointermove',e=>{if(!drag)return;ry+=(e.clientX-px)*.5;rx-=(e.clientY-py)*.25;rx=Math.max(-28,Math.min(18,rx));px=e.clientX;py=e.clientY;apply();});
-  scene.addEventListener('pointerup',()=>{drag=false;});
-  const loop=()=>{if(!drag){ry+=auto*0.35;}apply();requestAnimationFrame(loop);};
-  loop();
-  const cols=[{n:'جوزي',hex:'#5b3a26'},{n:'بلوط',hex:'#b98a55'},{n:'رمادي',hex:'#8a8880'},{n:'أبيض مطفي',hex:'#efe7dc'}];
-  $('#objColors').innerHTML=cols.map((c,i)=>`<button class="sw-lg ${i===0?'on':''}" data-hex="${c.hex}"><i style="background:${c.hex}"></i>${c.n}</button>`).join('');
-  $('#objColors').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-    $('#objColors').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-    obj.querySelectorAll('.face').forEach(f=>f.style.setProperty('--wood',b.dataset.hex));};
-})();
 </script>
 </body></html>
