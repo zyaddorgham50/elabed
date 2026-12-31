@@ -75,3 +75,4 @@ $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;add('me'
 $('#chatForm').onsubmit=e=>{e.preventDefault();const v=$('#chatText').value.trim();if(!v)return;add('me',v);$('#chatText').value='';setTimeout(()=>answer(v),260);};
 </script>
 </body></html>
+
