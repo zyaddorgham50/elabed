@@ -557,3 +557,23 @@ else { try { initRoom3D(); } catch (e) { } }
   stage.addEventListener('touchmove', e => { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
   stage.addEventListener('touchend', reset, { passive: true });
 })();
+
+/* photo deck: fan the cards out as the section passes (enhancement only) */
+(() => {
+  const stage = document.getElementById('dkStage');
+  if (!stage) return;
+  let raf = null, cur = -1;
+  const update = () => {
+    raf = null;
+    const vh = innerHeight;
+    const top = stage.getBoundingClientRect().top + scrollY;
+    const maxY = Math.max(0, document.documentElement.scrollHeight - vh);
+    const startY = Math.max(0, top - vh * 0.88);
+    const endY = Math.min(top - vh * 0.30, maxY);
+    const p = endY <= startY ? 1 : Math.max(0, Math.min(1, (scrollY - startY) / (endY - startY)));
+    if (Math.abs(p - cur) > 0.004) { cur = p; stage.style.setProperty('--p', p.toFixed(3)); }
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  update();
+})();
