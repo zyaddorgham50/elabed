@@ -675,7 +675,6 @@ body{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
 /* ---------- photo deck: real photos fanned in 3D on scroll ---------- */
 .dk{perspective:1100px;perspective-origin:50% 55%;margin-block-start:.4rem;overflow:hidden;padding-block:10px}
 .dk-in{position:relative;height:clamp(260px,72vw,380px);transform-style:preserve-3d}
-@media(min-width:900px){.dk-in{height:clamp(360px,34vw,470px)}.dk-c{width:min(30%,300px)}}
 .dk-c{position:absolute;top:50%;left:50%;width:min(44%,172px);aspect-ratio:3/4;margin:0;
   border-radius:14px;overflow:hidden;background:#1a1410;
   transform:translate(-50%,-50%)
@@ -690,3 +689,4 @@ body{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
 .dk-c[style*="--i:-1"]{z-index:2}
 .dk-c[style*="--i:1"]{z-index:1}
 @media (prefers-reduced-motion:reduce){.dk-c{transform:translate(-50%,-50%) translateX(calc(var(--i) * 34px)) rotateY(calc(var(--i) * -16deg))}}
+@media(min-width:900px){.dk-in{height:clamp(360px,34vw,470px)}.dk-c{width:min(30%,300px)}}
