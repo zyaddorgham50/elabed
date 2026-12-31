@@ -54,7 +54,7 @@
 <script>
 mount('blog');
 $('#all').innerHTML = ARTICLES.map(a=>`<a class="acard reveal in" href="article.html?id=${a.id}">
-  <div class="im"><img src="${img(a.img)}" alt="${a.title}" loading="lazy"></div>
+  <div class="im"><img src="${imgs(a.img)}" alt="${a.title}" loading="lazy"></div>
   <div class="bd"><span class="k">${a.k}</span><h3>${a.title}</h3><p>${a.excerpt}</p>
   <span class="muted" style="font-size:.8rem;display:inline-block;margin-top:.7rem">اقرأ المقال ←</span></div></a>`).join('');
 </script>
