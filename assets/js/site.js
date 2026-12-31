@@ -139,10 +139,13 @@ function mount(active) {
   if ($('#burger')) $('#burger').onclick = () => dr.classList.add('open');
   if ($('#drawerClose')) $('#drawerClose').onclick = () => dr.classList.remove('open');
   const hdr = $('#hdr'), prog = $('#prog');
+  let maxScroll = document.body.scrollHeight - innerHeight;
+  const remeasure = () => { maxScroll = document.body.scrollHeight - innerHeight; };
+  addEventListener('resize', remeasure, { passive: true });
+  addEventListener('load', remeasure);
   const onScroll = () => {
     hdr.classList.toggle('is-stuck', window.scrollY > 30);
-    const max = document.body.scrollHeight - innerHeight;
-    prog.style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0) + ')';
+    prog.style.transform = 'scaleX(' + (maxScroll > 0 ? Math.min(1, scrollY / maxScroll) : 0) + ')';
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   // reveals
@@ -326,16 +329,17 @@ function initMotion() {
   const runPar = () => {
     raf = 0;
     const vh = innerHeight;
-    medias.forEach(m => {
-      const r = m.getBoundingClientRect();
-      if (r.bottom < -100 || r.top > vh + 100) return;
+    const rects = medias.map(m => m.getBoundingClientRect());
+    for (let i = 0; i < medias.length; i++) {
+      const m = medias[i], r = rects[i];
+      if (r.bottom < -100 || r.top > vh + 100) continue;
       const p = (r.top + r.height / 2 - vh / 2) / vh; // -1..1
       const ty = (-p * 22).toFixed(1);
       if (m.dataset.ty !== ty) { m.dataset.ty = ty; m.style.transform = 'translate3d(0,' + ty + 'px,0) scale(1.06)'; }
-    });
+    }
   };
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(runPar); }, { passive: true });
-  runPar();
+  requestAnimationFrame(runPar);
 
   // subtle tilt on cards (pointer only)
   if (matchMedia('(hover:hover)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
