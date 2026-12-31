@@ -55,6 +55,7 @@ const NAV = [
   ['index.html', 'الرئيسية', 'home'],
   ['catalog.html', 'الكتالوج', 'catalog'],
   ['factory.html', 'المصنع', 'factory'],
+  ['showroom.html', 'المعرض ٣٦٠°', 'showroom'],
   ['portfolio.html', 'سابقة أعمال', 'portfolio'],
   ['tools.html', 'الحاسبة', 'tools'],
   ['blog.html', 'مقالات', 'blog'],
@@ -118,7 +119,9 @@ function footer() {
 function mount(active) {
   const so = loadState().site; if (so) Object.assign(SITE, so);
   const h = document.createElement('div'); h.innerHTML = header(active);
-  document.body.prepend(...h.childNodes);
+  const ex = document.getElementById('hdr');
+  if (ex) { const d = h.querySelector('#drawer'); if (d && !document.getElementById('drawer')) document.body.append(d); }
+  else document.body.prepend(...h.childNodes);
   const f = document.createElement('div'); f.innerHTML = footer();
   document.body.append(...f.childNodes);
   // theme
@@ -317,7 +320,7 @@ function initMotion() {
 
   // parallax on media blocks
   const medias = $$('.split-media img, .hero-bg img, .gal img, .ba img');
-  medias.forEach(m => { m.classList.add('par-i'); m.style.willChange = 'transform'; });
+  medias.forEach(m => m.classList.add('par-i'));
   let raf = 0;
   const runPar = () => {
     raf = 0;
@@ -326,7 +329,8 @@ function initMotion() {
       const r = m.getBoundingClientRect();
       if (r.bottom < -100 || r.top > vh + 100) return;
       const p = (r.top + r.height / 2 - vh / 2) / vh; // -1..1
-      m.style.transform = 'translate3d(0,' + (-p * 22).toFixed(2) + 'px,0) scale(1.06)';
+      const ty = (-p * 22).toFixed(1);
+      if (m.dataset.ty !== ty) { m.dataset.ty = ty; m.style.transform = 'translate3d(0,' + ty + 'px,0) scale(1.06)'; }
     });
   };
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(runPar); }, { passive: true });
@@ -373,13 +377,14 @@ function initMotion2() {
   // already in view at load: reveal now, never leave media hidden
   const inView = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight * .95 && r.bottom > 0; };
   media.forEach(m => { if (inView(m)) m.classList.add('in'); });
+  if (!('IntersectionObserver' in window)) { media.forEach(m => m.classList.add('in')); }
   const ioC = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); ioC.unobserve(e.target); }
-  }), { threshold: .15 });
+  }), { threshold: 0, rootMargin: '0px 0px -4% 0px' });
   media.forEach(m => { if (!m.classList.contains('in')) ioC.observe(m); });
   // safety net: nothing stays invisible
-  const net = () => $$('.clip:not(.in)').forEach(m => { if (inView(m)) m.classList.add('in'); });
-  setTimeout(net, 900); setTimeout(net, 2200);
+  const net = () => $$('.clip:not(.in),.rise:not(.in),.reveal:not(.in)').forEach(m => { if (inView(m)) m.classList.add('in'); });
+  setTimeout(net, 400); setTimeout(net, 1200); setTimeout(net, 2600); requestAnimationFrame(net);
   addEventListener('scroll', net, { passive: true });
 
   // 3) hero pointer glow + scroll parallax of hero content
@@ -478,32 +483,4 @@ else { try { initRoom3D(); } catch (e) { } }
     if (raf) return;
     raf = requestAnimationFrame(() => { raf = 0; bar.classList.toggle('show', scrollY > 220); });
   }, { passive: true });
-})();
-
-/* nav: 360 showroom entry (added without touching NAV) */
-(function(){
-  const _m = mount;
-  mount = function(a){
-    _m(a);
-    const add = (root, sel) => {
-      if(!root) return;
-      if(root.querySelector('a[href="showroom.html"]')) return;
-      const a2 = document.createElement('a');
-      a2.href = 'showroom.html';
-      a2.textContent = 'المعرض ٣٦٠°';
-      const links = [...root.querySelectorAll('a')];
-      const after = links.find(x => (x.getAttribute('href')||'').includes('portfolio'));
-      if(after && after.parentElement === root) root.insertBefore(a2, after);
-      else root.appendChild(a2);
-    };
-    add(document.querySelector('.nav'));
-    document.querySelectorAll('.drawer a, .mnav a, .menu a').forEach(()=>{});
-    const drawer = document.querySelector('.drawer nav, .drawer ul, .mob-menu nav, .mob-menu ul');
-    if(drawer){
-      const li = document.createElement('li');
-      const a3 = document.createElement('a');
-      a3.href='showroom.html'; a3.textContent='المعرض ٣٦٠°';
-      li.appendChild(a3); drawer.appendChild(li);
-    }
-  };
 })();
