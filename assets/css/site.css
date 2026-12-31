@@ -620,3 +620,4 @@ body{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
 .mbar .wa{background:#1f8f4e;color:#fff}
 .mbar svg{width:18px;height:18px}
 @media(max-width:820px){.mbar{display:grid}.float-wa{display:none}}
+@media (scripting:none){.reveal,.rise{opacity:1!important;transform:none!important}.clip{clip-path:none!important}.wsplit span i{transform:none!important;opacity:1!important}}
