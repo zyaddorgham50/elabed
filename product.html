@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القطعة — موبليات العبد</title>
+<meta name="description" content="تفاصيل القطعة: الخامة، المقاس، الألوان المتاحة، مدة التنفيذ، والسعر التقديري — مع طلب تسعير مباشر على واتساب.">
+<meta name="theme-color" content="#191310">
+<link rel="preload" href="fonts/plex400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23191310'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='%23f4ece2' font-family='sans-serif'>ع</text></svg>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="موبليات العبد">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="القطعة — موبليات العبد">
+<meta property="og:description" content="تفاصيل القطعة: الخامة، المقاس، الألوان المتاحة، مدة التنفيذ، والسعر التقديري — مع طلب تسعير مباشر على واتساب.">
+<meta property="og:url" content="https://zyaddorgham50.github.io/elabed/product.html">
+<meta property="og:image" content="https://zyaddorgham50.github.io/elabed/img/hero-bedroom.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:alt" content="موبليات العبد — أسيوط">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zyaddorgham50.github.io/elabed/img/hero-bedroom.webp">
+</head>
+<body>
+<main>
+<div class="wrap pdp" id="pdp"></div>
+<section class="sec"><div class="wrap">
+  <div class="split">
+    <div class="room3d pdp-3d" id="room3d" aria-label="القطعة في غرفة ثلاثية الأبعاد">
+      <span class="room-badge">القطعة في الغرفة</span>
+      <div class="room">
+        <div class="rf wall back" style="background-image:url('img/cat-bedroom.webp')"></div>
+        <div class="rf wall left" style="background-image:url('img/work-carved.webp')"></div>
+        <div class="rf wall right" style="background-image:url('img/cat-wardrobe.webp')"></div>
+        <div class="rf floor"></div><div class="rf ceil"></div>
+        <div class="rf art" id="pdpArt"></div><div class="rf lamp"></div>
+      </div>
+      <span class="scene-hint">اسحب بإيدك ↻</span>
+    </div>
+    <div>
+      <span class="eyebrow">شوفها في مكانها</span>
+      <h2 style="margin:.7rem 0 1rem">القطعة جوه الغرفة، مش على أبيض.</h2>
+      <p class="lead">الصورة في نص الغرفة بتتغير مع لون القطعة اللي تختاره فوق. اسحب الغرفة واتفرج من الزاوية اللي تحبها.</p>
+      <a class="btn btn-accent" href="rfq.html">اطلب القطعة دي</a>
+    </div>
+  </div>
+</div></section>
+<section class="sec sec-sand"><div class="wrap">
+  <div class="sec-head"><div><span class="eyebrow">زيها كمان</span><h2 style="margin-top:.7rem">قطع قريبة من اختيارك.</h2></div>
+    <a class="btn btn-ghost" href="catalog.html">الكتالوج كله ←</a></div>
+  <div class="pgrid" id="related"></div>
+</div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+mount('catalog');
+initProduct();
+const id=new URLSearchParams(location.search).get('id');
+const cur=products().find(p=>p.id===id)||products()[0];
+const rel=products().filter(p=>p.cat===cur.cat&&p.id!==cur.id).concat(products().filter(p=>p.cat!==cur.cat)).slice(0,4);
+renderGrid($('#related'),rel);
+const art=$('#pdpArt'); if(art){art.style.backgroundImage='url('+img(cur.imgs[0])+')';}
+$$('#related .reveal').forEach((el,i)=>{el.style.setProperty('--d',(i*.06)+'s');setTimeout(()=>el.classList.add('in'),60+i*50)});
+</script>
+</body></html>
