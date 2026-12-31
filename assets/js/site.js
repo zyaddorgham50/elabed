@@ -470,61 +470,7 @@ function initRoom3D() {
 if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => { try { initRoom3D(); } catch (e) { } });
 else { try { initRoom3D(); } catch (e) { } }
 
-/* mobile sticky bar */
-(function(){
-  if (matchMedia('(min-width:821px)').matches) return;
-  const bar = document.createElement('div');
-  bar.className = 'mbar';
-  bar.innerHTML = `<a class="call" href="tel:${SITE.phone}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5c0-1 1-2 2-2h2l2 5-2 1a12 12 0 0 0 6 6l1-2 5 2v2c0 1-1 2-2 2A16 16 0 0 1 4 5Z"/></svg>اتصال</a>
-    <a class="wa" target="_blank" rel="noopener" href="${wa('السلام عليكم، عايز أستفسر عن موبيليات العبد')}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.2c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7 1-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.9.7 1.9.5 2.3.4a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.2-.2-.4-.3Z"/></svg>واتساب</a>`;
-  document.body.appendChild(bar);
-  document.body.style.paddingBlockEnd = '72px';
-  let raf = 0;
-  addEventListener('scroll', () => {
-    if (raf) return;
-    raf = requestAnimationFrame(() => { raf = 0; bar.classList.toggle('show', scrollY > 220); });
-  }, { passive: true });
 
-  // lazy background images (3D room faces): load only when near view
-  (() => {
-    const els = [...document.querySelectorAll('[data-bg]')];
-    if (!els.length) return;
-    const apply = el => { const u = el.dataset.bg; if (u && !el.style.backgroundImage) { el.style.backgroundImage = `url('${u}')`; } };
-    if (!('IntersectionObserver' in window)) { els.forEach(apply); return; }
-    const io = new IntersectionObserver((es) => {
-      es.forEach(e => { if (e.isIntersecting) { apply(e.target); io.unobserve(e.target); } });
-    }, { rootMargin: '400px 0px' });
-    els.forEach(el => io.observe(el));
-  })();
-
-  // assemble-on-scroll: one property write per frame, transforms only
-  (() => {
-    const stage = document.getElementById('asmStage');
-    if (!stage) return;
-    let raf = null, visible = false, cur = -1;
-    const update = () => {
-      raf = null;
-      if (!visible) return;
-      const vh = innerHeight;
-      const top = stage.getBoundingClientRect().top + scrollY;
-      const maxY = Math.max(0, document.documentElement.scrollHeight - vh);
-      const startY = Math.max(0, top - vh * 0.92);
-      const endY = Math.min(top - vh * 0.32, maxY);
-      const p = endY <= startY ? 1 : Math.max(0, Math.min(1, (scrollY - startY) / (endY - startY)));
-      if (Math.abs(p - cur) > 0.004) { cur = p; stage.style.setProperty('--p', p.toFixed(3)); }
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', onScroll, { passive: true });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((es) => {
-        visible = es[0].isIntersecting;
-        if (visible) update();
-      }, { rootMargin: '20% 0px' }).observe(stage);
-    } else { visible = true; }
-    update();
-  })();
-})();
 
 /* wood close-up tilt (enhancement only; without JS the photo sits flat) */
 (() => {
