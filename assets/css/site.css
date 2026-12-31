@@ -708,35 +708,3 @@ body{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
   .dr{height:auto}
   .dr-pin{position:relative;height:84svh}
 }
-
-/* ---------- the workshop strip: a coverflow of real workshop photographs ---------- */
-.cr{position:relative;height:260vh;background:radial-gradient(ellipse at 50% 46%,#251b14 0%,#0f0a07 62%,#070505 100%);color:#f6efe6}
-.cr-pin{position:sticky;top:0;height:100svh;overflow:hidden}
-.cr-bg{position:absolute;inset:-6%;background:url(../../img/factory-room.webp) 50% 42%/cover no-repeat;opacity:.30;
-  filter:saturate(.75) brightness(.62)}
-.cr-stage{position:absolute;inset:0;perspective:1050px;perspective-origin:50% 40%}
-.cr-c{position:absolute;left:50%;top:40%;width:min(60vw,236px);aspect-ratio:4/5;margin:0;border-radius:5px;overflow:hidden;
-  will-change:transform,opacity;
-  transform:translate(-50%,-50%) translateX(calc(var(--d) * 82%)) translateZ(calc(var(--d) * var(--d) * -115px)) rotateY(calc(var(--d) * -26deg)) scale(calc(1 / (1 + var(--d) * var(--d) * .22)));
-  box-shadow:0 30px 62px -20px rgba(0,0,0,.96),0 0 0 1px rgba(224,164,104,.18);
-  opacity:calc(1 / (1 + var(--d) * var(--d) * 3.2))}
-.cr-c img{display:block;width:100%;height:100%;object-fit:cover}
-
-.cr-c::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(8,5,4,.60),rgba(8,5,4,.02) 54%,rgba(8,5,4,.16))}
-.cr-veil{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 44%,rgba(8,5,4,0) 32%,rgba(8,5,4,.52) 72%,rgba(8,5,4,.95) 100%),
-             linear-gradient(to top,rgba(8,5,4,.94),rgba(8,5,4,0) 54%)}
-.cr-cap{position:absolute;inset-block-end:0;inset-inline:0;z-index:3;padding-block:0 2.8rem}
-.cr-cap .eyebrow{color:#e0a468}
-.cr-cap h2{font-size:clamp(1.5rem,6vw,2.5rem);margin-block:.45rem .5rem;text-wrap:balance}
-.cr-cap p{max-width:44ch;color:rgba(247,239,228,.82);font-size:.95rem;margin:0}
-@media (prefers-reduced-motion:reduce){
-  .cr{height:auto}
-  .cr-pin{position:relative;height:88svh}
-  .cr-stage{--p:.5}
-}
-@media (scripting:none){
-  .cr{height:auto}
-  .cr-pin{position:relative;height:88svh}
-  .cr-stage{--p:.5}
-}
