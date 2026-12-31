@@ -706,3 +706,20 @@ body{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
 .hdr.on-photo:not(.is-stuck) .icon-btn{border-color:rgba(248,241,231,.36);color:#f8f1e7;background:rgba(12,8,5,.28)}
 .hdr.on-photo:not(.is-stuck) .burger{background:rgba(12,8,5,.28)}
 @media (scripting:none){.hdr.on-photo .logo{color:#f8f1e7}}
+/* ---------- photo deck: real photos fanned in 3D on scroll ---------- */
+.dk{perspective:1100px;perspective-origin:50% 55%;margin-block-start:.4rem;overflow:hidden;padding-block:10px}
+.dk-in{position:relative;height:clamp(260px,72vw,380px);transform-style:preserve-3d}
+.dk-c{position:absolute;top:50%;left:50%;width:min(44%,172px);aspect-ratio:3/4;margin:0;
+  border-radius:14px;overflow:hidden;background:#1a1410;
+  transform:translate(-50%,-50%)
+    translateY(calc(var(--i) * var(--i) * 12px))
+    translateX(calc(var(--i) * (20px + 62px * var(--p,0))))
+    translateZ(calc(var(--i) * (12px + 42px * var(--p,0))))
+    rotateY(calc(var(--i) * (-7deg - 16deg * var(--p,0))));
+  box-shadow:0 18px 38px rgba(40,24,10,.30),0 0 0 1px rgba(255,246,232,.22) inset;
+  will-change:transform}
+.dk-c img{display:block;width:100%;height:100%;object-fit:cover}
+.dk-c[style*="--i:0"]{z-index:3}
+.dk-c[style*="--i:-1"]{z-index:2}
+.dk-c[style*="--i:1"]{z-index:1}
+@media (prefers-reduced-motion:reduce){.dk-c{transform:translate(-50%,-50%) translateX(calc(var(--i) * 34px)) rotateY(calc(var(--i) * -16deg))}}
