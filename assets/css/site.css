@@ -675,3 +675,34 @@ body{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
 @media (scripting:none){.asm-stage{--p:1}}
 @media (max-width:560px){.asm-piece{transform:translateY(-2%) rotateX(-11deg) rotateY(-24deg) scale(.52)}}
 @media (prefers-reduced-motion:reduce){.asm-stage{--p:1}}
+/* ---------- wood close-up: real photo plane that tilts under touch ---------- */
+.wd-sec{margin-block:clamp(2.4rem,6vw,4rem)}
+.wd-head{max-width:46ch;margin-block-end:1.2rem}
+.wd-head h2{margin:.35rem 0 .5rem;font-size:clamp(1.35rem,4.6vw,2rem);line-height:1.2}
+.wd-head p{margin:0;color:var(--mut);line-height:1.75;font-size:.95rem}
+.wd-stage{position:relative;perspective:900px;perspective-origin:50% 50%;border-radius:18px;
+  overflow:hidden;background:#171310;isolation:isolate}
+.wd-plane{position:relative;width:100%;aspect-ratio:3/2;transform-style:preserve-3d;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--sc,1));
+  transition:transform .18s ease-out;will-change:transform}
+.wd-plane img{display:block;width:100%;height:100%;object-fit:cover}
+.wd-gloss{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.9;
+  background:radial-gradient(38% 46% at var(--gx,50%) var(--gy,40%),rgba(255,244,225,.85),rgba(255,244,225,0) 70%)}
+.wd-edge{position:absolute;inset:0;pointer-events:none;border-radius:2px;
+  box-shadow:inset 0 0 60px rgba(12,8,5,.55), inset 0 0 0 1px rgba(255,238,214,.14)}
+.wd-tag{position:absolute;z-index:3;font-size:.72rem;letter-spacing:.02em;color:#f6ecdf;
+  background:rgba(16,11,7,.62);border:1px solid rgba(246,236,223,.22);border-radius:100px;
+  padding:.34rem .7rem;backdrop-filter:none;pointer-events:none}
+.wd-tag-a{inset-block-start:12px;inset-inline-start:12px}
+.wd-tag-b{inset-block-end:12px;inset-inline-end:12px}
+@media (prefers-reduced-motion:reduce){.wd-plane{transition:none}}
+/* ---------- header over a dark photo hero: light treatment until it sticks ---------- */
+.hdr.on-photo:not(.is-stuck) .logo{color:#f8f1e7;text-shadow:0 1px 10px rgba(8,5,3,.55)}
+.hdr.on-photo:not(.is-stuck) .logo small{color:rgba(248,241,231,.78)}
+.hdr.on-photo:not(.is-stuck) .logo-mark{background:#f8f1e7;color:#211a15}
+.hdr.on-photo:not(.is-stuck) .nav a{color:rgba(248,241,231,.9);text-shadow:0 1px 10px rgba(8,5,3,.5)}
+.hdr.on-photo:not(.is-stuck) .nav a:hover{background:rgba(248,241,231,.14);color:#fff}
+.hdr.on-photo:not(.is-stuck) .nav a.on{color:#f0c68f}
+.hdr.on-photo:not(.is-stuck) .icon-btn{border-color:rgba(248,241,231,.36);color:#f8f1e7;background:rgba(12,8,5,.28)}
+.hdr.on-photo:not(.is-stuck) .burger{background:rgba(12,8,5,.28)}
+@media (scripting:none){.hdr.on-photo .logo{color:#f8f1e7}}
