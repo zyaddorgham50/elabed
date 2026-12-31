@@ -534,3 +534,20 @@ else { try { initRoom3D(); } catch (e) { } }
   onFrame(update);
   update();
 })();
+
+/* the door: scroll opens it (enhancement only; without JS it rests slightly ajar) */
+(() => {
+  const sec = document.getElementById('dr');
+  if (!sec) return;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  let cur = -1;
+  const update = () => {
+    const vh = innerHeight;
+    const span = sec.offsetHeight - vh;
+    if (span <= 0) return;
+    const p = Math.max(0, Math.min(1, -sec.getBoundingClientRect().top / span));
+    if (Math.abs(p - cur) > 0.002) { cur = p; sec.style.setProperty('--p', p.toFixed(3)); }
+  };
+  onFrame(update);
+  update();
+})();
