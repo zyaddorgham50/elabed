@@ -525,3 +525,35 @@ else { try { initRoom3D(); } catch (e) { } }
     update();
   })();
 })();
+
+/* wood close-up tilt (enhancement only; without JS the photo sits flat) */
+(() => {
+  const stage = document.getElementById('wdStage'), plane = document.getElementById('wdPlane');
+  if (!stage || !plane) return;
+  let raf = null, tx = 0, ty = 0, cx = 0, cy = 0;
+  const paint = () => {
+    raf = null;
+    plane.style.setProperty('--ry', tx.toFixed(2) + 'deg');
+    plane.style.setProperty('--rx', (-ty).toFixed(2) + 'deg');
+    plane.style.setProperty('--sc', '1.04');
+  };
+  const move = (px, py) => {
+    const r = stage.getBoundingClientRect();
+    cx = (px - r.left) / r.width; cy = (py - r.top) / r.height;
+    cx = Math.max(0, Math.min(1, cx)); cy = Math.max(0, Math.min(1, cy));
+    tx = (cx - .5) * 16; ty = (cy - .5) * 12;
+    plane.style.setProperty('--gx', (cx * 100).toFixed(1) + '%');
+    plane.style.setProperty('--gy', (cy * 100).toFixed(1) + '%');
+    if (!raf) raf = requestAnimationFrame(paint);
+  };
+  const reset = () => {
+    tx = 0; ty = 0; plane.style.setProperty('--gx', '50%'); plane.style.setProperty('--gy', '40%');
+    if (!raf) raf = requestAnimationFrame(() => { raf = null;
+      plane.style.setProperty('--ry', '0deg'); plane.style.setProperty('--rx', '0deg');
+      plane.style.setProperty('--sc', '1'); });
+  };
+  stage.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') move(e.clientX, e.clientY); }, { passive: true });
+  stage.addEventListener('pointerleave', reset, { passive: true });
+  stage.addEventListener('touchmove', e => { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  stage.addEventListener('touchend', reset, { passive: true });
+})();
