@@ -147,13 +147,26 @@ function mount(active) {
     hdr.classList.toggle('is-stuck', window.scrollY > 30);
     prog.style.transform = 'scaleX(' + (maxScroll > 0 ? Math.min(1, scrollY / maxScroll) : 0) + ')';
   };
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  onFrame(onScroll); onScroll();
   // reveals
   const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
   $$('.reveal').forEach((el, i) => { el.style.setProperty('--d', ((i % 4) * 0.08) + 's'); io.observe(el); });
   // toast helper
   window.toast = (m) => { let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.append(t); } t.textContent = m; t.classList.add('show'); clearTimeout(window.__tt); window.__tt = setTimeout(() => t.classList.remove('show'), 2600); };
 }
+
+/* ---------- one scroll frame for the whole page ---------- */
+const FRAME_FNS = [];
+function onFrame(fn) { FRAME_FNS.push(fn); }
+(() => {
+  let raf = 0;
+  const run = () => {
+    raf = 0;
+    for (let i = 0; i < FRAME_FNS.length; i++) { try { FRAME_FNS[i](); } catch (e) { } }
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(run); }, { passive: true });
+  addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(run); }, { passive: true });
+})();
 
 /* ---------- cards ---------- */
 function cardHTML(p) {
@@ -313,21 +326,20 @@ function initMotion() {
   // header hide on scroll down / show on scroll up
   const hdr = document.getElementById('hdr');
   let last = 0;
-  addEventListener('scroll', () => {
+  const hdrScroll = () => {
     const y = scrollY;
     if (hdr) {
       if (y > 320 && y > last + 6) hdr.classList.add('hide');
       else if (y < last - 6 || y < 120) hdr.classList.remove('hide');
     }
     last = y;
-  }, { passive: true });
+  };
+  onFrame(hdrScroll);
 
   // parallax on media blocks
   const medias = $$('.split-media img, .hero-bg img, .gal img, .ba img');
   medias.forEach(m => m.classList.add('par-i'));
-  let raf = 0;
   const runPar = () => {
-    raf = 0;
     const vh = innerHeight;
     const rects = medias.map(m => m.getBoundingClientRect());
     for (let i = 0; i < medias.length; i++) {
@@ -338,7 +350,7 @@ function initMotion() {
       if (m.dataset.ty !== ty) { m.dataset.ty = ty; m.style.transform = 'translate3d(0,' + ty + 'px,0) scale(1.06)'; }
     }
   };
-  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(runPar); }, { passive: true });
+  onFrame(runPar);
   requestAnimationFrame(runPar);
 
   // subtle tilt on cards (pointer only)
@@ -390,7 +402,7 @@ function initMotion2() {
   // safety net: nothing stays invisible
   const net = () => $$('.clip:not(.in),.rise:not(.in),.reveal:not(.in)').forEach(m => { if (inView(m)) m.classList.add('in'); });
   setTimeout(net, 400); setTimeout(net, 1200); setTimeout(net, 2600); requestAnimationFrame(net);
-  addEventListener('scroll', net, { passive: true });
+  onFrame(net);
 
   // 3) hero pointer glow + scroll parallax of hero content
   const hero = document.querySelector('.hero');
@@ -405,19 +417,14 @@ function initMotion2() {
     }, { passive: true });
     const inner = hero.querySelector('.hero-in');
     const seal = hero.querySelector('.seal');
-    let raf = 0;
     const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const y = scrollY;
-        if (y < innerHeight * 1.2) {
-          if (inner) { inner.style.transform = 'translate3d(0,' + (y * .18).toFixed(1) + 'px,0)'; inner.style.opacity = Math.max(0, 1 - y / (innerHeight * .9)).toFixed(2); }
-          if (seal) seal.style.transform = 'translate3d(0,' + (y * -.12).toFixed(1) + 'px,0) rotate(' + (y * .06) + 'deg)';
-        }
-      });
+      const y = scrollY;
+      if (y < innerHeight * 1.2) {
+        if (inner) { inner.style.transform = 'translate3d(0,' + (y * .18).toFixed(1) + 'px,0)'; inner.style.opacity = Math.max(0, 1 - y / (innerHeight * .9)).toFixed(2); }
+        if (seal) seal.style.transform = 'translate3d(0,' + (y * -.12).toFixed(1) + 'px,0) rotate(' + (y * .06) + 'deg)';
+      }
     };
-    addEventListener('scroll', onScroll, { passive: true });
+    onFrame(onScroll);
   }
 
   // 4) factory steps light up as they enter
@@ -457,19 +464,21 @@ function initRoom3D() {
   scene.addEventListener('pointerup', () => { drag = false; idle = performance.now(); });
   scene.addEventListener('pointercancel', () => { drag = false; });
   // scroll adds a little yaw for a "living" feel
-  let raf = 0, base = ry;
-  addEventListener('scroll', () => {
-    if (raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      const r = scene.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      const p = 1 - (r.top / innerHeight); // 0..1 while in view
-      if (!drag) { ry = base + p * 26; apply(); }
-    });
-  }, { passive: true });
-  const loop = () => { if (!drag) { ry += auto * 0.25; apply(); } requestAnimationFrame(loop); };
-  loop();
+  const base = ry;
+  const roomScroll = () => {
+    const r = scene.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const p = 1 - (r.top / innerHeight); // 0..1 while in view
+    if (!drag) { ry = base + p * 26; apply(); }
+  };
+  onFrame(roomScroll);
+  let running = false, tick = 0;
+  const spin = () => { if (!drag) { ry += auto * 0.25; apply(); } tick = requestAnimationFrame(spin); };
+  const startSpin = () => { if (!running) { running = true; tick = requestAnimationFrame(spin); } };
+  const stopSpin = () => { running = false; cancelAnimationFrame(tick); };
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { if (es[0].isIntersecting) startSpin(); else stopSpin(); }, { rootMargin: '120px' }).observe(scene);
+  } else startSpin();
 }
 if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => { try { initRoom3D(); } catch (e) { } });
 else { try { initRoom3D(); } catch (e) { } }
@@ -512,9 +521,8 @@ else { try { initRoom3D(); } catch (e) { } }
 (() => {
   const stage = document.getElementById('dkStage');
   if (!stage) return;
-  let raf = null, cur = -1;
+  let cur = -1;
   const update = () => {
-    raf = null;
     const vh = innerHeight;
     const top = stage.getBoundingClientRect().top + scrollY;
     const maxY = Math.max(0, document.documentElement.scrollHeight - vh);
@@ -523,7 +531,6 @@ else { try { initRoom3D(); } catch (e) { } }
     const p = endY <= startY ? 1 : Math.max(0, Math.min(1, (scrollY - startY) / (endY - startY)));
     if (Math.abs(p - cur) > 0.004) { cur = p; stage.style.setProperty('--p', p.toFixed(3)); }
   };
-  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
-  addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  onFrame(update);
   update();
 })();
