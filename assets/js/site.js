@@ -483,4 +483,16 @@ else { try { initRoom3D(); } catch (e) { } }
     if (raf) return;
     raf = requestAnimationFrame(() => { raf = 0; bar.classList.toggle('show', scrollY > 220); });
   }, { passive: true });
+
+  // lazy background images (3D room faces): load only when near view
+  (() => {
+    const els = [...document.querySelectorAll('[data-bg]')];
+    if (!els.length) return;
+    const apply = el => { const u = el.dataset.bg; if (u && !el.style.backgroundImage) { el.style.backgroundImage = `url('${u}')`; } };
+    if (!('IntersectionObserver' in window)) { els.forEach(apply); return; }
+    const io = new IntersectionObserver((es) => {
+      es.forEach(e => { if (e.isIntersecting) { apply(e.target); io.unobserve(e.target); } });
+    }, { rootMargin: '400px 0px' });
+    els.forEach(el => io.observe(el));
+  })();
 })();
