@@ -111,6 +111,10 @@ p{margin:0 0 1em}
 .scroll-hint span{width:1px;height:26px;background:rgba(255,255,255,.5);animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:.3;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
 
+/* reserve the hero lead box so the webfont swap cannot shift the page (CLS) */
+@media(max-width:700px){.hero .lead{min-height:calc(1.62em * 4)}}
+@media(min-width:701px){.hero .lead{min-height:calc(1.62em * 2)}}
+
 /* marquee */
 .marquee{border-block:1px solid var(--line);background:var(--paper2);overflow:hidden;padding-block:.9rem}
 .marquee-track{display:flex;gap:2.5rem;width:max-content;animation:mv 32s linear infinite;font-size:.85rem;
