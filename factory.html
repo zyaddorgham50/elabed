@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قسم المصنع — تقطيع وكبس وشريط وCNC | موبليات العبد</title>
+<title>قسم المصنع — تقطيع وكبس وشريط و CNC | موبليات العبد</title>
 <meta name="description" content="خدمات مصنع العبد للنجارين والمهندسين: تقطيع ألواح، كبس هيدروليكي، لصق شريط ٢ سم و٤ سم، وحفر CNC — بأكواد طلب ومتابعة مراحل.">
 <meta name="theme-color" content="#191310">
 <link rel="preload" href="fonts/plex400.woff2" as="font" type="font/woff2" crossorigin>
@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="موبليات العبد">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:title" content="قسم المصنع — تقطيع وكبس وشريط وCNC | موبليات العبد">
+<meta property="og:title" content="قسم المصنع — تقطيع وكبس وشريط و CNC | موبليات العبد">
 <meta property="og:description" content="خدمات مصنع العبد للنجارين والمهندسين: تقطيع ألواح، كبس هيدروليكي، لصق شريط ٢ سم و٤ سم، وحفر CNC — بأكواد طلب ومتابعة مراحل.">
 <meta property="og:url" content="https://zyaddorgham50.github.io/elabed/factory.html">
 <meta property="og:image" content="https://zyaddorgham50.github.io/elabed/img/factory-cnc.webp">
@@ -21,6 +21,18 @@
 <meta name="twitter:image" content="https://zyaddorgham50.github.io/elabed/img/factory-cnc.webp">
 </head>
 <body>
+<div class="progress" id="prog"></div>
+<header class="hdr" id="hdr"><div class="wrap hdr-in">
+  <a class="logo" href="index.html"><span class="logo-mark">ع</span><span>موبليات العبد<small>شركة العبد للصناعات الخشبية والموبيليا</small></span></a>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="catalog.html">الكتالوج</a><a href="factory.html" class="on">المصنع</a><a href="showroom.html">المعرض ٣٦٠°</a><a href="portfolio.html">سابقة أعمال</a><a href="tools.html">الحاسبة</a><a href="blog.html">مقالات</a><a href="contact.html">تواصل</a></nav>
+  <div class="hdr-act">
+    <button class="icon-btn" id="theme" aria-label="تغيير الوضع"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6'><path d='M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z'/></svg></button>
+    <a class="btn btn-accent btn-sm" href="https://wa.me/201098031715?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%88%D8%A8%D9%8A%D9%84%D9%8A%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D8%A8%D8%AF" target="_blank" rel="noopener">واتساب</a>
+    <button class="icon-btn burger" id="burger" aria-label="القائمة">☰</button>
+  </div>
+</div></header>
+<noscript><div class="ns-nav" role="navigation" aria-label="قائمة الصفحات"><a href="index.html">الرئيسية</a><a href="catalog.html">الكتالوج</a><a href="factory.html">المصنع</a><a href="showroom.html">المعرض ٣٦٠°</a><a href="portfolio.html">سابقة أعمال</a><a href="tools.html">الحاسبة</a><a href="blog.html">مقالات</a><a href="contact.html">تواصل</a></div></noscript>
+
 <main>
 <section class="cat-hero">
   <div class="wrap">
@@ -96,4 +108,3 @@ const STAGES=['تم الاستلام','التقطيع / الكبس','الشري�
 $('#steps').innerHTML = STAGES.map((s,i)=>`<div class="step"><b>${i+1}</b><span>${s}</span></div>`).join('');
 </script>
 </body></html>
-
