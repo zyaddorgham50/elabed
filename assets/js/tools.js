@@ -33,7 +33,7 @@
     ];
     e.picked.forEach(([n, v]) => rows.push([n, fmt(v) + ' ج']));
     if (e.bedKit) rows.push(['ملة السرير', fmt(e.bedKit) + ' ج']);
-    if (d) rows.push(['خصم الورشة ' + TRADER.name + ' (' + fmt(d) + '%)', '-' + fmt(e.total - total) + ' ج']);
+    if (d) rows.push(['خصم الورشة ' + esc(TRADER.name) + ' (' + fmt(d) + '%)', '-' + fmt(e.total - total) + ' ج']);
     $('#tBreak').innerHTML = rows.map(r => `<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('') +
       `<li><span>الإجمالي التقديري</span><b>${fmt(total)} ج</b></li>`;
     $('#tWa').href = wa(`السلام عليكم، عايز تسعير:\nالقطعة: ${e.type.name}\nالمقاس: ${st.w}×${st.d}×${st.h} سم\nالخامة: ${e.mat.name}\nالشريط: ${(EDGE[st.edge] || EDGE.e2).name}\nالإضافات: ${e.picked.map(p => p[0]).join('، ') || 'بدون'}\nالتقدير من الحاسبة: ${fmt(low)}–${fmt(high)} ج` + (d ? ` (بعد خصم ${fmt(d)}%)` : '') + traderLine());
@@ -101,6 +101,8 @@
   /* ---- حساب التجار ---- */
   /* الكود بيتأكد من الداتابيز (trader_check) — مفيش أكواد ولا أسماء تجار في الصفحة */
   const b2bGo = $('#b2bGo');
+  /* الشكل الافتراضي لصندوق أسعار المصنع — بنرجعه لو الكود اتوقف أو مش موجود */
+  const B2B_DEFAULT = $('#b2bOut') ? $('#b2bOut').innerHTML : '';
   /* رسم نتيجة الكود — مشترك بين الضغط اليدوي والتحقق التلقائي عند فتح الصفحة */
   function paintTrader(code, rec) {
     const d = Math.max(0, Math.min(90, Number(rec.discount) || 0));
@@ -110,7 +112,7 @@
     $('#b2bOut').innerHTML = `<h3 style="font-size:1.1rem">أهلًا ${esc(rec.name)}${rec.kind ? ' — ' + esc(rec.kind) : ''}</h3>
       <p class="hint">خصمك ${fmt(d)}% على أسعار المصنع.</p>
       <ul class="break" style="color:var(--ink)">${base.map(([n, v]) => `<li><span>${n}</span><b>${fmt(v * (1 - d / 100))} ج <s style="opacity:.5;font-size:.8em">${v}</s></b></li>`).join('')}</ul>
-      <a class="btn btn-accent" style="margin-top:1rem" target="_blank" rel="noopener" href="${wa('السلام عليكم، أنا ' + rec.name + ' (كود ' + code + ' — خصم ' + d + '%) عايز أعمل طلب من المصنع.')}">اطلب من المصنع</a>`;
+      <a class="btn btn-accent" style="margin-top:1rem" target="_blank" rel="noopener" href="${wa('السلام عليكم، أنا ' + rec.name + ' (كود ' + code + ' — خصم ' + d + '%) عايز أعمل طلب من المصنع.')}">اطلب من المصنع — خصم ${fmt(d)}%</a>`;
   }
   /* quiet: تحقق صامت عند فتح الصفحة بالكود المحفوظ */
   function checkCode(code, quiet) {
@@ -121,6 +123,8 @@
       if (!rec || !rec.name) {
         /* الكود مش شغال (اتوقف مثلًا) — الخصم بيتشال والأسعار ترجع كاملة، والكود المحفوظ يتشال */
         TRADER = null; paint(); cutCalc();
+        /* الصندوق ما يفضلش بيقول "أهلًا … خصمك ١٨%" وهو مش مطبّق */
+        if (B2B_DEFAULT) $('#b2bOut').innerHTML = B2B_DEFAULT;
         if (quiet) { localStorage.removeItem('abed_code'); $('#b2bCode').value = ''; return; }
         toast('الكود مش موجود — اسأل المصنع'); return;
       }
