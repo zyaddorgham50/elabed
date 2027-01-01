@@ -291,7 +291,7 @@ function initProduct() {
   root.innerHTML = `
     <div class="pdp-gal">
       <div class="pdp-main"><img id="mainImg" src="${pdpSrc(p.imgs[0])}" alt="${esc(p.name)}" width="900" height="740" fetchpriority="high" decoding="async"></div>
-      <div class="pdp-thumbs">${p.imgs.map((n, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${safeImg(imgs(n))}" alt="" loading="lazy"></button>`).join('')}</div>
+      <div class="pdp-thumbs">${p.imgs.map((n, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${safeImg(thumbImg(n))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>
     </div>
     <div>
       <div class="crumb"><a href="index.html">الرئيسية</a> / <a href="catalog.html">الكتالوج</a> / <span>${esc(catName(p.cat))}</span></div>
