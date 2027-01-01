@@ -81,7 +81,13 @@ function run(){
   const out=$('#trackOut');
   out.innerHTML='<div class="calc-card"><p class="hint">بندور على الطلب…</p></div>';
   if (!window.ABED) return notFound(code);
-  ABED.track(code).then(o=>{ o ? show(o) : notFound(code); })
+  ABED.track(code).then(o=>{
+    if (o) {
+      /* نخلي الكود في اللينك عشان العميل يقدر يعمل ريفريش أو يبعت اللينك لنفسه */
+      try { history.replaceState(null, '', 'track.html?code=' + encodeURIComponent(o.code)); } catch (e) {}
+      show(o);
+    } else notFound(code);
+  })
     .catch(()=>{ out.innerHTML='<div class="empty"><h3>مش قادر أوصل للسيرفر</h3><p class="muted">اتأكد من النت وحاول تاني.</p></div>'; });
 }
 $('#trackForm').onsubmit=e=>{e.preventDefault();run();};
