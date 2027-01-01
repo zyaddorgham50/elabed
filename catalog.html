@@ -147,8 +147,8 @@ new MutationObserver(()=>{
 $('#cmpClear').onclick=()=>{picked.length=0;paintCmp();};
 $('#cmpOpen').onclick=()=>{
   const list=products().filter(p=>picked.includes(p.id));
-  const rows=[['','الصورة'],['النوع',p=>catName(p.cat)],['الخامة',p=>matName(p.material)],['المقاس',p=>`${p.w}×${p.d}×${p.h} سم`],['المدة',p=>p.days],['السعر التقديري',p=>'من '+fmt(fromPrice(p))+' ج'],['الألوان',p=>p.colors.map(c=>c.n).join('، ')],['المميزات',p=>(p.feats||[]).join(' • ')]];
-  $('#cmpBody').innerHTML=`<table class="cmp"><thead><tr><th></th>${list.map(p=>`<th><img src="${img(p.imgs[0])}" alt="${p.name}" loading="lazy"><div style="margin-top:.5rem;font-weight:600">${p.name}</div></th>`).join('')}</tr></thead>
+  const rows=[['','الصورة'],['النوع',p=>esc(catName(p.cat))],['الخامة',p=>esc(matName(p.material))],['المقاس',p=>`${esc(p.w)}×${esc(p.d)}×${esc(p.h)} سم`],['المدة',p=>esc(p.days)],['السعر التقديري',p=>'من '+fmt(fromPrice(p))+' ج'],['الألوان',p=>esc(p.colors.map(c=>c.n).join('، '))],['المميزات',p=>esc((p.feats||[]).join(' • '))]];
+  $('#cmpBody').innerHTML=`<table class="cmp"><thead><tr><th></th>${list.map(p=>`<th><img src="${safeImg(p.imgs[0])}" alt="${esc(p.name)}" loading="lazy"><div style="margin-top:.5rem;font-weight:600">${esc(p.name)}</div></th>`).join('')}</tr></thead>
   <tbody>${rows.slice(1).map(([k,f])=>`<tr><th>${k}</th>${list.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`).join('')}</tbody></table>
   <div class="btn-row" style="margin-top:1.2rem"><a class="btn btn-accent" target="_blank" rel="noopener" href="${wa('السلام عليكم، عايز مقارنة وأسعار: '+list.map(p=>p.name).join(' / '))}">اسأل عن الثلاثة على واتساب</a></div>`;
   $('#cmpModal').classList.add('open');

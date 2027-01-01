@@ -56,7 +56,6 @@
 <script src="assets/js/site.js"></script>
 <script>
 mount('track');
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STAGES=['تم الاستلام','تم التواصل','اتحدد السعر','تحت التصنيع','جاهز للاستلام'];
 const MAP={new:0,contacted:1,quoted:2,approved:3,production:3,done:4,canceled:0};
 function show(o){

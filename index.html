@@ -313,9 +313,9 @@
 mount('home');
 // categories + featured (تترسم تاني لما بيانات الداتابيز توصل)
 function paintCats(){
-  $('#cats').innerHTML = CATEGORIES.map(c => `<a class="cat reveal" href="catalog.html?cat=${c.id}">
-    <img src="${img(c.img)}" alt="${c.name}" loading="lazy"><span class="arw">↖</span>
-    <div class="cat-in"><h3>${c.name}</h3><p>${c.note}</p></div></a>`).join('');
+  $('#cats').innerHTML = CATEGORIES.map(c => `<a class="cat reveal" href="catalog.html?cat=${encodeURIComponent(c.id)}">
+    <img src="${safeImg(c.img)}" alt="${esc(c.name)}" loading="lazy"><span class="arw">↖</span>
+    <div class="cat-in"><h3>${esc(c.name)}</h3><p>${esc(c.note)}</p></div></a>`).join('');
   $$('#cats .reveal').forEach((el,i)=>{el.style.setProperty('--d',(i*.06)+'s');setTimeout(()=>el.classList.add('in'),60+i*40)});
 }
 function paintFeatured(){
@@ -328,12 +328,12 @@ if (window.ABED && ABED.onData) ABED.onData(()=>{ try{paintCats();paintFeatured(
 $('#faq').innerHTML = FAQ.slice(0,5).map(f=>`<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join('');
 // articles
 $('#homeArticles').innerHTML = ARTICLES.slice(0,3).map(a=>`<a class="acard reveal" href="article.html?id=${a.id}">
-  <div class="im"><img src="${img(a.img)}" alt="${a.title}" loading="lazy"></div>
-  <div class="bd"><span class="k">${a.k}</span><h3>${a.title}</h3><p>${a.excerpt}</p></div></a>`).join('');
+  <div class="im"><img src="${safeImg(a.img)}" alt="${esc(a.title)}" loading="lazy"></div>
+  <div class="bd"><span class="k">${esc(a.k)}</span><h3>${esc(a.title)}</h3><p>${esc(a.excerpt)}</p></div></a>`).join('');
 $$('#homeArticles .reveal').forEach((el,i)=>{el.style.setProperty('--d',(i*.07)+'s');setTimeout(()=>el.classList.add('in'),80+i*60)});
 // إعلانات الرعاة
 const ads=(loadState().ads||AD_SLOTS).filter(a=>a.on);
-if(ads.length){$('#adSlot').innerHTML=ads.map(a=>`<div class="ad"><div><b>${a.title}</b><br><span>${a.text}</span></div><span class="ad-tag">إعلان</span></div>`).join('');$('#adSec').hidden=false;}
+if(ads.length){$('#adSlot').innerHTML=ads.map(a=>`<div class="ad"><div><b>${esc(a.title)}</b><br><span>${esc(a.text)}</span></div><span class="ad-tag">إعلان</span></div>`).join('');$('#adSec').hidden=false;}
 // before/after
 const ba=$('#ba'), baR=$('#baRange');
 baR.oninput=()=>ba.style.setProperty('--x',baR.value+'%');

@@ -27,6 +27,12 @@ function products() {
   const base = (Array.isArray(s.productsList) && s.productsList.length) ? s.productsList : PRODUCTS;
   return base.map(p => Object.assign({}, p, edits[p.id] || {}));
 }
+/* أي نص جاي من الداتابيز بيتحول لنص عادي قبل ما يدخل الصفحة */
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function safeImg(name) { const u = img(name); return /^(img\/|https?:|data:image\/)/i.test(u) ? u : 'img/cat-bedroom.webp'; }
+function safeHex(v) { return /^#[0-9a-fA-F]{3,8}$/.test(String(v || '')) ? String(v) : '#cccccc'; }
 function wa(text) {
   return 'https://wa.me/' + SITE.wa + '?text=' + encodeURIComponent(text);
 }
@@ -187,16 +193,17 @@ function onFrame(fn) { FRAME_FNS.push(fn); }
 function cardHTML(p) {
   const own = p.price && p.price[0] > 0 ? p.price[0] : 0;
   const price = own || p.priceFrom || fromPrice(p);
-  return `<article class="pcard reveal" data-id="${p.id}" data-cat="${p.cat}">
-    <a class="pcard-img" href="product.html?id=${p.id}" aria-label="${p.name}">
-      <img src="${imgs(p.imgs[0])}" alt="${p.name} — ${catName(p.cat)}" loading="lazy" width="520" height="440">
-      <span class="pcard-tag">${catName(p.cat)}</span></a>
+  const pid = encodeURIComponent(p.id);
+  return `<article class="pcard reveal" data-id="${esc(p.id)}" data-cat="${esc(p.cat)}">
+    <a class="pcard-img" href="product.html?id=${pid}" aria-label="${esc(p.name)}">
+      <img src="${safeImg(p.imgs[0])}" alt="${esc(p.name)} — ${esc(catName(p.cat))}" loading="lazy" width="520" height="440">
+      <span class="pcard-tag">${esc(catName(p.cat))}</span></a>
     <div class="pcard-body">
-      <h3><a href="product.html?id=${p.id}">${p.name}</a></h3>
-      <div class="pcard-meta"><span>${matName(p.material)}</span><span>${p.w}×${p.d}×${p.h} سم</span><span>${p.days}</span></div>
+      <h3><a href="product.html?id=${pid}">${esc(p.name)}</a></h3>
+      <div class="pcard-meta"><span>${esc(matName(p.material))}</span><span>${esc(p.w)}×${esc(p.d)}×${esc(p.h)} سم</span><span>${esc(p.days)}</span></div>
       <div class="pcard-foot">
         <div class="price">من ${fmt(price)} ج<small>${own ? 'السعر النهائي حسب المقاس والخامة' : 'تقديري — على حسب الخامة'}</small></div>
-        <div class="swatches">${p.colors.map(c => `<i class="sw" style="background:${c.hex}" title="${c.n}"></i>`).join('')}</div>
+        <div class="swatches">${p.colors.map(c => `<i class="sw" style="background:${safeHex(c.hex)}" title="${esc(c.n)}"></i>`).join('')}</div>
       </div>
     </div></article>`;
 }
@@ -246,22 +253,22 @@ function initProduct() {
   const est = fromPrice(p);
   root.innerHTML = `
     <div class="pdp-gal">
-      <div class="pdp-main"><img id="mainImg" src="${img(p.imgs[0])}" alt="${p.name}" width="900" height="740"></div>
-      <div class="pdp-thumbs">${p.imgs.map((n, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${imgs(n)}" alt="" loading="lazy"></button>`).join('')}</div>
+      <div class="pdp-main"><img id="mainImg" src="${safeImg(p.imgs[0])}" alt="${esc(p.name)}" width="900" height="740"></div>
+      <div class="pdp-thumbs">${p.imgs.map((n, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${safeImg(imgs(n))}" alt="" loading="lazy"></button>`).join('')}</div>
     </div>
     <div>
-      <div class="crumb"><a href="index.html">الرئيسية</a> / <a href="catalog.html">الكتالوج</a> / <span>${catName(p.cat)}</span></div>
-      <span class="eyebrow">${catName(p.cat)}</span>
-      <h1 style="margin:.7rem 0 1rem">${p.name}</h1>
-      <p class="lead">${p.desc}</p>
-      <div class="sw-row" id="colors">${p.colors.map((c, i) => `<button class="sw-lg ${i === 0 ? 'on' : ''}" data-hex="${c.hex}"><i style="background:${c.hex}"></i>${c.n}</button>`).join('')}</div>
+      <div class="crumb"><a href="index.html">الرئيسية</a> / <a href="catalog.html">الكتالوج</a> / <span>${esc(catName(p.cat))}</span></div>
+      <span class="eyebrow">${esc(catName(p.cat))}</span>
+      <h1 style="margin:.7rem 0 1rem">${esc(p.name)}</h1>
+      <p class="lead">${esc(p.desc)}</p>
+      <div class="sw-row" id="colors">${p.colors.map((c, i) => `<button class="sw-lg ${i === 0 ? 'on' : ''}" data-hex="${safeHex(c.hex)}"><i style="background:${safeHex(c.hex)}"></i>${esc(c.n)}</button>`).join('')}</div>
       <dl class="spec">
-        <dt>الخامة</dt><dd>${matName(p.material)}</dd>
-        <dt>المقاس</dt><dd>${p.w} × ${p.d} × ${p.h} سم (عرض × عمق × ارتفاع)</dd>
-        <dt>مدة التنفيذ</dt><dd>${p.days}</dd>
+        <dt>الخامة</dt><dd>${esc(matName(p.material))}</dd>
+        <dt>المقاس</dt><dd>${esc(p.w)} × ${esc(p.d)} × ${esc(p.h)} سم (عرض × عمق × ارتفاع)</dd>
+        <dt>مدة التنفيذ</dt><dd>${esc(p.days)}</dd>
         <dt>${own ? 'السعر' : 'السعر التقديري'}</dt><dd>من ${fmt(own || est)} ج — بيتحدد نهائي ${own ? 'حسب المقاس والخامة' : 'بعد الخامة والمقاس'}</dd>
       </dl>
-      <ul class="list-check">${(p.feats || []).map(f => `<li>${f}</li>`).join('')}</ul>
+      <ul class="list-check">${(p.feats || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
       <div class="btn-row" style="margin-top:1.8rem">
         <a class="btn btn-accent btn-lg" target="_blank" rel="noopener" id="askBtn" href="#">اطلب تسعير على واتساب</a>
         <a class="btn btn-ghost btn-lg" href="tools.html">احسب التكلفة بنفسك</a>
