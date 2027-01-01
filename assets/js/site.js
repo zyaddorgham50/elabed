@@ -214,7 +214,7 @@ function cardHTML(p) {
   const pid = encodeURIComponent(p.id);
   return `<article class="pcard reveal" data-id="${esc(p.id)}" data-cat="${esc(p.cat)}">
     <a class="pcard-img" href="product.html?id=${pid}" aria-label="${esc(p.name)}">
-      <img src="${safeImg(thumbImg(p.imgs[0]))}" data-fb="${safeImg(imgs(p.imgs[0]))}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}" alt="${esc(p.name)} — ${esc(catName(p.cat))}" loading="lazy" width="520" height="440">
+      <img src="${safeImg(thumbImg(p.imgs[0]))}" data-fb="${safeImg(imgs(p.imgs[0]))}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb')}" alt="${esc(p.name)} — ${esc(catName(p.cat))}" loading="lazy" fetchpriority="low" decoding="async" width="520" height="440">
       <span class="pcard-tag">${esc(catName(p.cat))}</span></a>
     <div class="pcard-body">
       <h3><a href="product.html?id=${pid}">${esc(p.name)}</a></h3>
