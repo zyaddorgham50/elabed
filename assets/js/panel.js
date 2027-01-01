@@ -75,6 +75,7 @@
       load().then(() => renderOrders()).catch(e => { if (sessionGone(e)) return; renderOrders(); });
       return;
     }
+    if (tab === 'traders') { renderTraders(); return; }
     render(tab);
   };
 
@@ -120,6 +121,7 @@
   function render(tab) {
     if (tab === 'products') return renderProducts();
     if (tab === 'orders') return renderOrders();
+    if (tab === 'traders') return renderTraders();
     if (tab === 'texts') return renderTexts();
     if (tab === 'settings') return renderSettings();
     return renderHome();
@@ -343,6 +345,95 @@
     });
   }
   function waNum(p) { return String(p || '').replace(/[^\d]/g, '').replace(/^0/, '20'); }
+
+  /* ---------- أكواد التجار ---------- */
+  /* الأكواد بتتحفظ في الداتابيز (جدول traders) — صاحب المحل بس بيشوفها */
+  function renderTraders() {
+    body.innerHTML = '<div class="pbox"><p class="hint">بيتم تحميل الأكواد…</p></div>';
+    ABED.traders().then(list => paintTraders(list || [])).catch(e => {
+      if (sessionGone(e)) return;
+      body.innerHTML = '<div class="pbox"><p class="hint">مش قادر أجيب الأكواد. اتأكد من النت وحاول تاني.</p><button class="btn btn-primary" id="tRetry">حاول تاني</button></div>';
+      const r = $('#tRetry'); if (r) r.onclick = renderTraders;
+    });
+  }
+  function paintTraders(list) {
+    body.innerHTML = `<div class="pbox">
+      <h3 style="font-size:1rem">كود جديد لورشة أو مهندس</h3>
+      <p class="hint" style="margin-top:.4rem">الكود ده بتديه للورشة. هي بتكتبه في صفحة الأدوات وتشوف نسبتها بس — الأكواد والأسماء مش ظاهرة في الموقع للزوار.</p>
+      <div class="form" style="margin-top:.8rem">
+        <div class="field"><label>الكود</label><input id="tCode" placeholder="مثال: AB-7K2M9"></div>
+        <div class="field"><label>الاسم</label><input id="tName" placeholder="اسم الورشة أو المهندس"></div>
+        <div class="field"><label>النوع</label><select id="tKind"><option>نجار</option><option>مهندس</option><option>تاجر</option></select></div>
+        <div class="field"><label>نسبة الخصم %</label><input id="tDisc" type="number" min="0" max="90" value="10"></div>
+        <button class="btn btn-accent" id="tAdd">+ إضافة الكود</button>
+      </div>
+    </div>
+    <div class="rowline" style="border:0;padding-top:1rem"><b>الأكواد (${list.length})</b></div>
+    ${list.length ? list.map(t => `<div class="pbox" style="margin-bottom:.8rem">
+      <div class="rowline" style="border:0;padding:0">
+        <div><b>${esc(t.code)}</b> <span class="hint">${esc(t.name)}${t.kind ? ' · ' + esc(t.kind) : ''}</span></div>
+        <span class="hint">${t.active ? 'شغال' : 'موقوف'}</span>
+      </div>
+      <div class="form" style="margin-top:.6rem">
+        <div class="field" style="max-width:160px"><label>الخصم %</label><input type="number" min="0" max="90" data-disc="${esc(t.code)}" value="${Number(t.discount) || 0}"></div>
+        <div class="btn-row" style="margin-top:.2rem">
+          <button class="btn btn-primary btn-sm" data-save="${esc(t.code)}">حفظ النسبة</button>
+          <button class="btn btn-ghost btn-sm" data-tog="${esc(t.code)}" data-on="${t.active ? 1 : 0}">${t.active ? 'إيقاف الكود' : 'تشغيل الكود'}</button>
+        </div>
+      </div>
+    </div>`).join('') : '<div class="pbox"><p class="hint">مفيش أكواد لسه.</p></div>'}`;
+
+    const find = code => list.find(x => x.code === code);
+    $('#tAdd').onclick = async () => {
+      const code = ($('#tCode').value || '').trim().toUpperCase();
+      const name = ($('#tName').value || '').trim();
+      const kind = $('#tKind').value;
+      const disc = Number($('#tDisc').value);
+      if (code.length < 3) return toast('اكتب كود من ٣ حروف على الأقل');
+      if (!name) return toast('اكتب اسم الورشة');
+      if (!(disc >= 0 && disc <= 90)) return toast('النسبة لازم تكون من ٠ لـ٩٠');
+      if (find(code)) return toast('الكود ده موجود بالفعل');
+      const btn = $('#tAdd'); btn.disabled = true; btn.textContent = 'بيحفظ…';
+      try {
+        await ABED.saveTrader({ code: code, name: name, kind: kind, discount: disc, active: true });
+        toast('اتضاف الكود ' + code);
+        renderTraders();
+      } catch (e) {
+        btn.disabled = false; btn.textContent = '+ إضافة الكود';
+        if (sessionGone(e)) return;
+        toast('مش اتحفظ: ' + ((e && e.message) || 'حاول تاني'));
+      }
+    };
+    body.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => {
+      const code = b.dataset.save, t = find(code);
+      const inp = body.querySelector('[data-disc="' + code.replace(/"/g, '\\"') + '"]');
+      const disc = Number(inp && inp.value);
+      if (!(disc >= 0 && disc <= 90)) return toast('النسبة لازم تكون من ٠ لـ٩٠');
+      b.disabled = true; b.textContent = 'بيحفظ…';
+      try {
+        await ABED.saveTrader({ code: code, name: t.name, kind: t.kind, discount: disc, active: t.active });
+        toast('النسبة اتغيرت لـ' + disc + '%');
+        renderTraders();
+      } catch (e) {
+        b.disabled = false; b.textContent = 'حفظ النسبة';
+        if (sessionGone(e)) return;
+        toast('مش اتحفظ: ' + ((e && e.message) || 'حاول تاني'));
+      }
+    });
+    body.querySelectorAll('[data-tog]').forEach(b => b.onclick = async () => {
+      const code = b.dataset.tog, on = b.dataset.on === '1';
+      b.disabled = true; b.textContent = 'بيحفظ…';
+      try {
+        await ABED.setTraderActive(code, !on);
+        toast(on ? 'الكود ' + code + ' اتوقف — مش هيشتغل' : 'الكود ' + code + ' شغال تاني');
+        renderTraders();
+      } catch (e) {
+        b.disabled = false; b.textContent = on ? 'إيقاف الكود' : 'تشغيل الكود';
+        if (sessionGone(e)) return;
+        toast('مش اتحفظ: ' + ((e && e.message) || 'حاول تاني'));
+      }
+    });
+  }
 
   /* ---------- النصوص ---------- */
   function renderTexts() {

@@ -90,20 +90,28 @@
   cutCalc();
 
   /* ---- حساب التجار ---- */
-  $('#b2bGo').onclick = () => {
+  /* الكود بيتأكد من الداتابيز (trader_check) — مفيش أكواد ولا أسماء تجار في الصفحة */
+  const b2bGo = $('#b2bGo');
+  if (b2bGo) b2bGo.onclick = () => {
     const code = ($('#b2bCode').value || '').trim().toUpperCase();
-    const saved = loadState().codes || {};
-    const all = Object.assign({}, CODES, saved);
-    const rec = all[code];
-    if (!rec) { toast('الكود مش موجود — اسأل المصنع'); return; }
-    localStorage.setItem('abed_code', code);
-    const d = rec.discount;
-    const base = [['تقطيع — م²', 15], ['كبس — م²', 45], ['شريط ٢ سم — م', 12], ['شريط ٤ سم — م', 18], ['حفر CNC — لوح', 250]];
-    $('#b2bOut').innerHTML = `<h3 style="font-size:1.1rem">أهلًا ${rec.name} — ${rec.type}</h3>
-      <p class="hint">خصمك ${d}% على أسعار المصنع.</p>
-      <ul class="break" style="color:var(--ink)">${base.map(([n, v]) => `<li><span>${n}</span><b>${fmt(v * (1 - d / 100))} ج <s style="opacity:.5;font-size:.8em">${v}</s></b></li>`).join('')}</ul>
-      <a class="btn btn-accent" style="margin-top:1rem" target="_blank" rel="noopener" href="${wa('السلام عليكم، أنا ' + rec.name + ' (كود ' + code + ') عايز أعمل طلب من المصنع.')}">اطلب من المصنع</a>`;
-    toast('تم الدخول بكود ' + code);
+    if (!code) { toast('اكتب الكود'); return; }
+    const old = b2bGo.textContent;
+    b2bGo.disabled = true; b2bGo.textContent = 'بيدور…';
+    ABED.traderCheck(code).then(rec => {
+      b2bGo.disabled = false; b2bGo.textContent = old;
+      if (!rec || !rec.name) { toast('الكود مش موجود — اسأل المصنع'); return; }
+      localStorage.setItem('abed_code', code);
+      const d = Math.max(0, Math.min(90, Number(rec.discount) || 0));
+      const base = [['تقطيع — م²', 15], ['كبس — م²', 45], ['شريط ٢ سم — م', 12], ['شريط ٤ سم — م', 18], ['حفر CNC — لوح', 250]];
+      $('#b2bOut').innerHTML = `<h3 style="font-size:1.1rem">أهلًا ${esc(rec.name)}${rec.kind ? ' — ' + esc(rec.kind) : ''}</h3>
+        <p class="hint">خصمك ${fmt(d)}% على أسعار المصنع.</p>
+        <ul class="break" style="color:var(--ink)">${base.map(([n, v]) => `<li><span>${n}</span><b>${fmt(v * (1 - d / 100))} ج <s style="opacity:.5;font-size:.8em">${v}</s></b></li>`).join('')}</ul>
+        <a class="btn btn-accent" style="margin-top:1rem" target="_blank" rel="noopener" href="${wa('السلام عليكم، أنا ' + rec.name + ' (كود ' + code + ') عايز أعمل طلب من المصنع.')}">اطلب من المصنع</a>`;
+      toast('تم الدخول بكود ' + code);
+    }).catch(() => {
+      b2bGo.disabled = false; b2bGo.textContent = old;
+      toast('مفيش اتصال — حاول تاني');
+    });
   };
   const last = localStorage.getItem('abed_code');
   if (last) { $('#b2bCode').value = last; }

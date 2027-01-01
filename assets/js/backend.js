@@ -303,6 +303,42 @@ var ABED = (function () {
       .then(function (r) { return r || null; });
   }
 
+  /* ---------- أكواد التجار ---------- */
+  /* التحقق من كود واحد: الدالة في الداتابيز بترجّع الاسم والخصم بس */
+  function traderCheck(code) {
+    return req('/rest/v1/rpc/trader_check', { method: 'POST', body: { p_code: String(code || '') } })
+      .then(function (r) { return r || null; });
+  }
+  function traders() {
+    return token().then(function (t) {
+      if (!t) throw new Error('الجلسة خلصت — ادخل تاني');
+      return req('/rest/v1/traders?select=id,code,name,kind,discount,active&order=active.desc,code.asc', { token: t });
+    });
+  }
+  function saveTrader(tr) {
+    return token().then(function (t) {
+      if (!t) throw new Error('الجلسة خلصت — ادخل تاني');
+      return req('/rest/v1/traders?on_conflict=code', {
+        method: 'POST', token: t, headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: [{
+          code: String(tr.code || '').trim().toUpperCase(),
+          name: String(tr.name || '').trim(),
+          kind: tr.kind || 'نجار',
+          discount: Math.max(0, Math.min(90, Number(tr.discount) || 0)),
+          active: tr.active !== false
+        }]
+      }).then(function (rows) { return rows && rows[0]; });
+    });
+  }
+  function setTraderActive(code, active) {
+    return token().then(function (t) {
+      if (!t) throw new Error('الجلسة خلصت — ادخل تاني');
+      return req('/rest/v1/traders?code=eq.' + encodeURIComponent(code), {
+        method: 'PATCH', token: t, headers: { Prefer: 'return=minimal' }, body: { active: !!active }
+      });
+    });
+  }
+
   /* ---------- تنضيف كاش النسخة القديمة ---------- */
   try {
     lsDel('abed_content_v1');
@@ -342,6 +378,10 @@ var ABED = (function () {
     deleteImage: deleteImage,
     placeOrder: placeOrder,
     track: track,
+    traderCheck: traderCheck,
+    traders: traders,
+    saveTrader: saveTrader,
+    setTraderActive: setTraderActive,
     newCode: newCode
   };
 })();

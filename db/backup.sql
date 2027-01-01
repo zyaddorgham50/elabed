@@ -28,7 +28,8 @@ begin
     'categories', (select coalesce(jsonb_agg(to_jsonb(c)), '[]'::jsonb) from public.categories c),
     'products',   (select coalesce(jsonb_agg(to_jsonb(p)), '[]'::jsonb) from public.products p),
     'settings',   (select coalesce(jsonb_agg(to_jsonb(s)), '[]'::jsonb) from public.site_settings s),
-    'orders',     (select coalesce(jsonb_agg(to_jsonb(o)), '[]'::jsonb) from public.orders o)
+    'orders',     (select coalesce(jsonb_agg(to_jsonb(o)), '[]'::jsonb) from public.orders o),
+    'traders',    (select coalesce(jsonb_agg(to_jsonb(t)), '[]'::jsonb) from public.traders t)
   )) returning id into bid;
 
   delete from public.backups where taken_at < now() - interval '14 days';
