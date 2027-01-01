@@ -88,7 +88,7 @@ p{margin:0 0 1em}
 .drawer-cta{margin-top:auto;display:grid;gap:.6rem}
 
 /* hero */
-.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;color:#fff;
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;color:#fff;
   padding-block:8rem 3rem;isolation:isolate}
 .hero-bg{position:absolute;inset:0;z-index:-2}
 .hero-bg img{width:100%;height:100%;object-fit:cover;will-change:transform;backface-visibility:hidden;
@@ -380,7 +380,7 @@ input[type=range]{accent-color:var(--accent);width:100%}
   .hdr-act .btn-accent{display:none}
   .logo small{display:none}
   .burger{display:grid}
-  .hero{min-height:92svh;padding-block:7rem 2.5rem}
+  .hero{min-height:92vh;min-height:92svh;padding-block:7rem 2.5rem}
   .filters{position:static}
   .gal{grid-template-columns:repeat(2,1fr)}
   .gal a:nth-child(1),.gal a:nth-child(6){grid-column:span 2;grid-row:auto;aspect-ratio:16/10}
@@ -643,11 +643,11 @@ body{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
 /* ---------- the door: scroll opens the showroom ---------- */
 .dr{position:relative;height:235vh;color:#f7efe4;
   background:radial-gradient(120% 86% at 50% 42%,#1e1512 0%,#0d0907 58%,#070403 100%)}
-.dr-pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.dr-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .dr-stage{position:absolute;inset:0;perspective:1400px;perspective-origin:50% 42%}
 .dr-room{position:absolute;inset:0;overflow:hidden;
   background:radial-gradient(52% 40% at 50% 44%,#4a2f1b 0%,#1d1309 44%,#070403 76%)}
-.dr-room{clip-path:inset(calc(42% - 25svh) calc(50% - 37vw) calc(58% - 25svh) calc(50% - 37vw))}
+.dr-room{clip-path:inset(calc(42% - 25vh) calc(50% - 37vw) calc(58% - 25vh) calc(50% - 37vw));clip-path:inset(calc(42% - 25svh) calc(50% - 37vw) calc(58% - 25svh) calc(50% - 37vw))}
 .dr-room::after{content:"";position:absolute;inset:0;pointer-events:none;
   box-shadow:inset 0 0 70px rgba(0,0,0,.55)}
 .dr-view{position:absolute;inset:0;overflow:hidden}
@@ -661,7 +661,7 @@ body{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
   background:radial-gradient(46% 38% at 50% 58%,rgba(255,198,132,.34),rgba(255,198,132,0) 72%);
   opacity:calc(.30 + var(--p,0) * .70)}
 .dr-frame{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);transform-style:preserve-3d;
-  width:min(74vw,340px);height:min(50svh,410px)}
+  width:min(74vw,340px);height:min(50vh,410px);height:min(50svh,410px)}
 .dr-frame::before{content:"";position:absolute;inset:-17px;border-radius:3px;
   background:linear-gradient(158deg,rgba(255,226,186,.30),rgba(255,226,186,0) 30%),
     linear-gradient(rgba(10,6,4,.55),rgba(10,6,4,.55)),url(../../img/work-texture.webp) center/cover no-repeat;
@@ -701,12 +701,12 @@ body{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
 .dr-hint{display:inline-block;margin-top:.85rem;font-size:.72rem;letter-spacing:.18em;color:rgba(247,239,228,.55)}
 @media (prefers-reduced-motion:reduce){
   .dr{height:auto;--p:.62}
-  .dr-pin{position:relative;height:84svh}
+  .dr-pin{position:relative;height:84vh;height:84svh}
   .dr-view img{animation:none}
 }
 @media (scripting:none){
   .dr{height:auto}
-  .dr-pin{position:relative;height:84svh}
+  .dr-pin{position:relative;height:84vh;height:84svh}
 }
 
 /* ---------- dashboard ---------- */
