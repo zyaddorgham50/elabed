@@ -27,7 +27,7 @@ jobs:
           DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           mkdir -p out
-          pg_dump "$DB_URL" --schema=public --no-owner --no-privileges --data-only=false > out/public.sql
+          pg_dump "$DB_URL" --schema=public --no-owner --no-privileges > out/public.sql
           gzip -9 out/public.sql
           ls -lh out
       - name: Upload backup
