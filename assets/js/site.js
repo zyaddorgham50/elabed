@@ -31,7 +31,7 @@ function products() {
 function esc(v) {
   return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-function safeImg(name) { const u = img(name); return /^(img\/|https?:|data:image\/)/i.test(u) ? u : 'img/cat-bedroom.webp'; }
+function safeImg(name) { const u = img(name); const ok = /^(img\/|https?:|data:image\/)/i.test(u) ? u : 'img/cat-bedroom.webp'; return ok.replace(/["'<>]/g, c => encodeURIComponent(c)); }
 function safeHex(v) { return /^#[0-9a-fA-F]{3,8}$/.test(String(v || '')) ? String(v) : '#cccccc'; }
 function wa(text) {
   return 'https://wa.me/' + SITE.wa + '?text=' + encodeURIComponent(text);
