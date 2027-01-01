@@ -271,9 +271,10 @@
         await ABED.saveProduct(editing);
         const removed = beforeImgs.filter(x => x && x.indexOf('http') === 0 && editing.imgs.indexOf(x) === -1);
         for (const u of removed) await ABED.deleteImage(u);
-        await load();
-        renderProducts();
+        /* الحفظ خلص — بنقول لصاحب المحل على طول، وتحديث القايمة بيحصل بعده في الخلفية
+           (قبل كده كان بيستنى دورة كاملة للسيرفر زيادة، ثانية كاملة على شبكة الموبايل) */
         toast('اتحفظ على الموقع — أي حد هيشوفه على طول');
+        load().then(renderProducts).catch(() => toast('اتحفظ، بس القايمة محتاجة تحديث — اسحب لتحت وحاول تاني'));
       } catch (err) {
         /* رسائل قاعدة البيانات بنترجمها لعربي مفهوم لصاحب المحل */
         const raw = (err && err.message) || '';
