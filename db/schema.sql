@@ -110,6 +110,9 @@ returns trigger language plpgsql security definer set search_path = public, pg_t
 declare n int;
 begin
   if coalesce(new.phone,'') = '' then return new; end if;
+  -- قفل على رقم الموبايل نفسه: الطلبات المتزامنة من نفس الرقم بتتنفذ واحدة ورا التانية،
+  -- فمحدش بيقدر يعدّي الحد بطلبات متوازية.
+  perform pg_advisory_xact_lock(hashtext('elabed-order:' || new.phone));
   select count(*) into n from public.orders
    where phone = new.phone and created_at > now() - interval '1 hour';
   if n >= 5 then

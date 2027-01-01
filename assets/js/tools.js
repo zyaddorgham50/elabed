@@ -2,10 +2,10 @@
 (function () {
   if (!$('#tType')) return;
   mount('tools');
-  const st = { type: 'bedroom', mat: 'melamine', edge: 'e2', w: 250, h: 240, d: 200, extras: [] };
+  const st = { type: 'bedroom', material: 'melamine', edge: 'e2', w: 250, h: 240, d: 200, extras: [] };
   const tType = $('#tType'), tMat = $('#tMat'), tEdge = $('#tEdge'), tEx = $('#tExtras');
   tType.innerHTML = TYPES.map(t => `<button data-t="${t.id}" class="${t.id === st.type ? 'on' : ''}">${t.name}</button>`).join('');
-  tMat.innerHTML = Object.values(MATERIALS).map(m => `<button data-m="${m.id}" class="${m.id === st.mat ? 'on' : ''}">${m.name}</button>`).join('');
+  tMat.innerHTML = Object.values(MATERIALS).map(m => `<button data-m="${m.id}" class="${m.id === st.material ? 'on' : ''}">${m.name}</button>`).join('');
   tEdge.innerHTML = Object.values(EDGE).map(e => `<button data-e="${e.id}" class="${e.id === st.edge ? 'on' : ''}">${e.name}</button>`).join('');
   const EX = { drawer: 'أدراج', mirror: 'مرايا', led: 'إضاءة LED', soft: 'مفصلات هيدروليك' };
   tEx.innerHTML = Object.entries(EX).map(([k, v]) => `<button data-x="${k}">${v}</button>`).join('');
@@ -48,7 +48,7 @@
     }
     paint(); after && after();
   };
-  seg(tType, 't', 'type'); seg(tMat, 'm', 'mat'); seg(tEdge, 'e', 'edge'); seg(tEx, 'x', 'extras');
+  seg(tType, 't', 'type'); seg(tMat, 'm', 'material'); seg(tEdge, 'e', 'edge'); seg(tEx, 'x', 'extras');
   ['w', 'h', 'd'].forEach(k => ranges[k].oninput = () => { st[k] = +ranges[k].value; paint(); });
   $('#tPrint').onclick = () => { paint(); window.print(); };
   paint();
