@@ -37,6 +37,13 @@ function wa(text) {
   return 'https://wa.me/' + SITE.wa + '?text=' + encodeURIComponent(text);
 }
 function img(name) { if (!name) return 'img/cat-bedroom.webp'; if (/^(img\/|https?:|data:)/.test(name)) return name; return 'img/' + name + '.webp'; }
+/* صور الكروت: نسخة ٣٤٠px أخف بكتير على الموبايل (الكارت عرضه ~١٧٠px) */
+function thumbImg(name) {
+  if (!name) return 'img/t/cat-bedroom.webp';
+  if (/^https?:/.test(name)) return (window.ABED && ABED.thumb) ? ABED.thumb(name) : name;
+  if (/^(img\/|data:)/.test(name)) return name;
+  return 'img/t/' + name + '.webp';
+}
 function imgs(name) {
   if (!name) return 'img/s/cat-bedroom.webp';
   if (/^https?:/.test(name)) return (window.ABED && ABED.thumb) ? ABED.thumb(name) : name;
@@ -196,7 +203,7 @@ function cardHTML(p) {
   const pid = encodeURIComponent(p.id);
   return `<article class="pcard reveal" data-id="${esc(p.id)}" data-cat="${esc(p.cat)}">
     <a class="pcard-img" href="product.html?id=${pid}" aria-label="${esc(p.name)}">
-      <img src="${safeImg(p.imgs[0])}" alt="${esc(p.name)} — ${esc(catName(p.cat))}" loading="lazy" width="520" height="440">
+      <img src="${safeImg(thumbImg(p.imgs[0]))}" alt="${esc(p.name)} — ${esc(catName(p.cat))}" loading="lazy" width="520" height="440">
       <span class="pcard-tag">${esc(catName(p.cat))}</span></a>
     <div class="pcard-body">
       <h3><a href="product.html?id=${pid}">${esc(p.name)}</a></h3>
