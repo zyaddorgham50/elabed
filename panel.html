@@ -49,6 +49,7 @@
       <div class="tabs" id="tabs">
         <button data-t="home" class="on">نظرة عامة</button>
         <button data-t="products">المنتجات</button>
+        <button data-t="orders">الطلبات</button>
         <button data-t="texts">نصوص الموقع</button>
         <button data-t="settings">الإعدادات</button>
       </div>
@@ -61,9 +62,9 @@
   <div class="lock-box">
     <span class="logo-mark lock-mark">ع</span>
     <h2>لوحة التحكم</h2>
-    <p class="dash-sub">ادخل الكود الخاص بالمحل.</p>
+    <p class="dash-sub">ادخل كود المحل.</p>
     <div class="form">
-      <input id="pw" type="password" inputmode="numeric" placeholder="الكود" autocomplete="current-password">
+      <input id="pw" type="password" inputmode="text" placeholder="كود المحل" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
       <button class="btn btn-primary" id="pwGo">دخول</button>
     <a class="lock-back" href="index.html">العودة للموقع</a>
     </div>
@@ -71,7 +72,7 @@
 </div>
 
 <script src="assets/js/data.js"></script>
-<script src="assets/js/live.js"></script>
+<script src="assets/js/backend.js"></script>
 <script src="assets/js/site.js"></script>
 <script src="assets/js/panel.js"></script>
 </body></html>

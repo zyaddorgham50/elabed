@@ -90,7 +90,7 @@
 </section>
 </main>
 <script src="assets/js/data.js"></script>
-<script src="assets/js/live.js"></script>
+<script src="assets/js/backend.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
 mount('contact');
@@ -105,6 +105,10 @@ $('#visitForm').onsubmit = e => {
   const msg = `السلام عليكم، عايز أحجز معاينة:\nالاسم: ${d.get('name')}\nالموبايل: ${d.get('phone')}\nنوع الزيارة: ${d.get('kind')}\nاليوم: ${d.get('day') || 'مرن'}\nملاحظة: ${d.get('note') || '—'}`;
   window.open(wa(msg), '_blank');
   toast('اتفتح واتساب — ابعث الرسالة وهنأكدلك');
+  if (window.ABED && ABED.placeOrder) {
+    ABED.placeOrder({ kind:'visit', name:String(d.get('name')||''), phone:String(d.get('phone')||''), message: msg,
+      details:{ service:String(d.get('kind')||''), notes:String(d.get('note')||''), day:String(d.get('day')||'') } });
+  }
 };
 </script>
 </body></html>

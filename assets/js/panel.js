@@ -1,10 +1,11 @@
-(function(){
+/* العبد — لوحة التحكم (تقرأ وتكتب في قاعدة البيانات) */
+(function () {
   const gate = $('#lock'), panel = $('#panel'), body = $('#tabBody');
   function toast(m) {
     let t = $('.toast');
     if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.append(t); }
     t.textContent = m; t.classList.add('show');
-    clearTimeout(window.__tt); window.__tt = setTimeout(() => t.classList.remove('show'), 2600);
+    clearTimeout(window.__tt); window.__tt = setTimeout(() => t.classList.remove('show'), 3000);
   }
   const themeBtn = $('#theme');
   const savedTheme = localStorage.getItem('abed_theme');
@@ -14,199 +15,130 @@
     document.documentElement.dataset.theme = dark ? 'light' : 'dark';
     localStorage.setItem('abed_theme', dark ? 'light' : 'dark');
   };
-  const PWKEY = 'abed_pw', SESSION = 'abed_panel';
-  const API = 'https://api.github.com';
-  let doc = null, sha = null, editing = null, busy = false;
 
-  function unlocked() { return sessionStorage.getItem(SESSION) === '1'; }
-  function token() { return GH.token(); }
-  function ready() { return !!(GH.owner && GH.repo && token()); }
-  function enc(s) { return btoa(unescape(encodeURIComponent(s))); }
-  function dec(s) { return decodeURIComponent(escape(atob(s.replace(/\s/g, '')))); }
-
-  async function gh(path, opts = {}) {
-    const res = await fetch(API + '/repos/' + GH.owner + '/' + GH.repo + path, Object.assign({ cache: 'no-store' }, opts, {
-      headers: Object.assign({
-        Authorization: 'token ' + token(),
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      }, opts.headers || {})
-    }));
-    if (res.status === 404) return null;
-    if (!res.ok) {
-      let detail = '';
-      try { const j = await res.json(); detail = (j.message || '') + ' ' + ((j.errors || []).map(e => e.message || e.code || '').join('; ')); } catch (e) {}
-      console.error('GH ' + res.status + ' ' + path + ' :: ' + detail);
-      throw new Error(res.status === 401 || res.status === 403 ? 'التوكن مش مظبوط أو مش عنده صلاحية' : 'خطأ ' + res.status + (detail ? ' — ' + detail : ''));
-    }
-    return res.json();
-  }
-
-  async function loadDoc() {
-    if (!ready()) { doc = localDoc(); sha = null; return doc; }
-    const file = await gh('/contents/' + GH.file + '?ref=' + GH.branch);
-    if (!file) { doc = localDoc(); sha = null; return doc; }
-    sha = file.sha;
-    doc = JSON.parse(dec(file.content));
-    if (!Array.isArray(doc.products)) doc.products = [];
-    if (!Array.isArray(doc.categories)) doc.categories = CATEGORIES.slice();
-    if (!doc.site) doc.site = {};
-    return doc;
-  }
-
-  function localDoc() {
-    const cached = REMOTE.read();
-    return {
-      site: Object.assign({}, SITE, (cached && cached.site) || {}),
-      categories: CATEGORIES.slice(),
-      products: (cached && cached.products) ? cached.products.slice() : PRODUCTS.map(p => Object.assign({}, p))
-    };
-  }
-
-  async function commitAll(files, message, deletes) {
-    let lastErr = null;
-    for (let attempt = 0; attempt < 4; attempt++) {
-      const ref = await gh('/git/ref/heads/' + GH.branch);
-      const base = ref.object.sha;
-      const baseCommit = await gh('/git/commits/' + base);
-      const blobs = [];
-      for (const f of files) blobs.push((await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: f.base64, encoding: 'base64' }) })).sha);
-      const entries = files.map((f, i) => ({ path: f.path, mode: '100644', type: 'blob', sha: blobs[i] }));
-      (deletes || []).forEach(d => entries.push({ path: d, mode: '100644', type: 'blob', sha: null }));
-      const tree = await gh('/git/trees', {
-        method: 'POST',
-        body: JSON.stringify({ base_tree: baseCommit.tree.sha, tree: entries })
-      });
-      const commit = await gh('/git/commits', {
-        method: 'POST',
-        body: JSON.stringify({ message: message || 'content update', tree: tree.sha, parents: [base] })
-      });
-      try {
-        const moved = await gh('/git/refs/heads/' + GH.branch, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha, force: false }) });
-        if (!moved || !moved.object || moved.object.sha === commit.sha) { sha = null; return commit.sha; }
-        lastErr = new Error('الحفظ مش اتأكد');
-      } catch (e) {
-        lastErr = e;
-      }
-      await new Promise(r => setTimeout(r, 2500));
-    }
-    throw lastErr || new Error('الحفظ فشل');
-  }
-
-  async function saveDoc(message, extraFiles, deletes) {
-    doc.version = Date.now();
-    REMOTE.save({ site: doc.site, categories: doc.categories, products: doc.products, version: doc.version });
-    if (!ready()) return { local: true };
-    const files = (extraFiles || []).slice();
-    files.push({ path: GH.file, base64: enc(JSON.stringify(doc, null, 1)) });
-    const commit = await commitAll(files, message, deletes);
-    return { local: false, commit };
-  }
-
-  function toBase64(buf) {
-    let bin = '';
-    const bytes = new Uint8Array(buf);
-    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin);
-  }
-
-  async function prepareImage(file) {
-    const name = 'up-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6) + '.' + (file.name.split('.').pop() || 'jpg').toLowerCase();
-    const path = 'img/uploads/' + name;
-    if (!ready()) {
-      const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
-      return { path: null, ref: dataUrl, file: null };
-    }
-    const base64 = toBase64(await file.arrayBuffer());
-    try { pendingThumbs[path] = URL.createObjectURL(file); } catch (e) {}
-    return { path, ref: path, file: { path, base64 } };
-  }
-
-  async function deleteImage(path) {
-    if (!ready() || !path || path.startsWith('data:') || !path.startsWith('img/uploads/')) return;
-    const f = await gh('/contents/' + path + '?ref=' + GH.branch);
-    if (!f) return;
-    await gh('/contents/' + path, { method: 'DELETE', body: JSON.stringify({ message: 'delete ' + path, sha: f.sha, branch: GH.branch }) });
-  }
-
-  function money(n) { return n === null || n === undefined || n === '' || Number(n) === 0 ? '—' : fmt(n) + ' ج'; }
-  const pendingThumbs = {};
-  function thumb(src) { if (src && pendingThumbs[src]) return pendingThumbs[src]; return /^(img\/|https?:|data:)/.test(src || '') ? src : img(src); }
-
-  function unlock() { gate.hidden = true; panel.hidden = false; const lo = $('#logout'); if (lo) lo.hidden = false; boot(); }
-  if (unlocked()) unlock();
   const TRIES = 'abed_tries';
+  let doc = null, editing = null, busy = false, ordersFilter = 'all';
+
+  function unlocked() { return !!ABED.session(); }
   function tries() { try { return JSON.parse(localStorage.getItem(TRIES)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
   function lockLeft() { const t = tries(); return Math.max(0, Math.ceil((t.until - Date.now()) / 1000)); }
   function paintLock() {
+    const btn = $('#pwGo'); if (!btn) return;
     const left = lockLeft();
-    const btn = $('#pwGo');
-    if (left > 0) {
-      btn.disabled = true; btn.textContent = 'مقفول — ' + left + ' ثانية';
-      setTimeout(paintLock, 1000);
-    } else {
-      btn.disabled = false; btn.textContent = 'دخول';
-    }
+    if (left > 0) { btn.disabled = true; btn.textContent = 'مقفول — ' + left + ' ثانية'; setTimeout(paintLock, 1000); }
+    else { btn.disabled = false; btn.textContent = 'دخول'; }
   }
+  function fail(e) {
+    const m = (e && e.message) || '';
+    if (/Invalid login credentials|invalid_grant/i.test(m)) return 'الكود غلط';
+    if (/rate|limit/i.test(m)) return 'محاولات كتير — استنى شوية';
+    if (!navigator.onLine) return 'مفيش نت';
+    return m || 'مش عارف أدخل دلوقتي';
+  }
+
   $('#pwGo').onclick = () => {
     if (lockLeft() > 0) return paintLock();
-    const code = (localStorage.getItem(PWKEY) || 'abed7k2m');
-    if ($('#pw').value.trim().toLowerCase() === code.trim().toLowerCase()) {
+    const btn = $('#pwGo'), code = ($('#pw').value || '').trim();
+    if (!code) return toast('اكتب الكود');
+    btn.disabled = true; btn.textContent = 'بيدخل…';
+    ABED.signIn(code).then(() => {
       localStorage.setItem(TRIES, JSON.stringify({ n: 0, until: 0 }));
-      sessionStorage.setItem(SESSION, '1'); unlock();
-    } else {
+      unlock();
+    }).catch(err => {
       const t = tries(); t.n = (t.n || 0) + 1;
-      if (t.n >= 5) { t.until = Date.now() + 60000; t.n = 0; localStorage.setItem(TRIES, JSON.stringify(t)); toast('محاولات كتير — استنى دقيقة'); paintLock(); }
-      else { localStorage.setItem(TRIES, JSON.stringify(t)); toast('الكود غلط — فاضل ' + (5 - t.n) + ' محاولات'); }
-    }
+      if (t.n >= 5) { t.until = Date.now() + 60000; t.n = 0; localStorage.setItem(TRIES, JSON.stringify(t)); toast('محاولات كتير — استنى دقيقة'); }
+      else { localStorage.setItem(TRIES, JSON.stringify(t)); toast(fail(err) + ' — فاضل ' + (5 - t.n) + ' محاولات'); }
+      btn.disabled = false; btn.textContent = 'دخول'; paintLock();
+    });
   };
-  if ($('#pw')) paintLock();
-  $('#logout').onclick = () => { sessionStorage.removeItem(SESSION); location.reload(); };
-  if (unlocked()) { const lo = $('#logout'); if (lo) lo.hidden = false; }
+  if ($('#pw')) {
+    $('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('#pwGo').click(); });
+    paintLock();
+  }
+  const logoutBtn = $('#logout');
+  if (logoutBtn) logoutBtn.onclick = () => { ABED.signOut(); sessionStorage.removeItem('abed_panel'); location.reload(); };
+
+  function unlock() {
+    gate.hidden = true; panel.hidden = false;
+    if (logoutBtn) logoutBtn.hidden = false;
+    sessionStorage.setItem('abed_panel', '1');
+    boot();
+  }
+  if (unlocked()) unlock();
+
   $('#tabs').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    $$('#tabs button').forEach(x => x.classList.remove('on')); b.classList.add('on'); render(b.dataset.t);
+    $$('#tabs button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    const tab = b.dataset.t;
+    if (tab === 'orders') {
+      body.innerHTML = '<div class="pbox"><p class="hint">بيتم تحميل الطلبات…</p></div>';
+      load().then(() => renderOrders()).catch(() => renderOrders());
+      return;
+    }
+    render(tab);
   };
 
-  async function boot() {
+  function boot() {
     body.innerHTML = '<div class="pbox"><p class="hint">بيتم تحميل البيانات…</p></div>';
-    try { await loadDoc(); } catch (e) { toast(e.message); doc = localDoc(); }
-    render('home');
+    load().then(() => render('home')).catch(e => {
+      toast(e.message || 'مش قادر أجيب البيانات');
+      body.innerHTML = '<div class="pbox"><p class="hint">مش قادر أوصل للبيانات. اتأكد من النت وحاول تاني.</p><button class="btn btn-primary" id="retry">حاول تاني</button></div>';
+      const r = $('#retry'); if (r) r.onclick = boot;
+    });
+  }
+  function load() {
+    return ABED.panelData().then(d => {
+      doc = {
+        settings: d.settings || {},
+        categories: d.categories || [],
+        products: (d.products || []).map(p => Object.assign({}, p, {
+          imgs: Array.isArray(p.imgs) ? p.imgs : [],
+          colors: Array.isArray(p.colors) ? p.colors : [],
+          feats: Array.isArray(p.feats) ? p.feats : [],
+          desc: p.desc || ''
+        })),
+        orders: d.orders || []
+      };
+      return doc;
+    });
   }
 
   function render(tab) {
     if (tab === 'products') return renderProducts();
+    if (tab === 'orders') return renderOrders();
     if (tab === 'texts') return renderTexts();
     if (tab === 'settings') return renderSettings();
     return renderHome();
   }
 
-  function statusLine() {
-    if (!GH.owner || !GH.repo) return 'مش عارف اسم الريبو — اكتبه في الإعدادات.';
-    if (!token()) return 'الريبو: ' + GH.owner + '/' + GH.repo + ' — ناقص التوكن.';
-    return 'متصل بـ ' + GH.owner + '/' + GH.repo;
+  function money(n) { return n === null || n === undefined || n === '' || Number(n) === 0 ? '—' : fmt(n) + ' ج'; }
+  function thumb(src) {
+    if (!src) return img('cat-bedroom');
+    if (/^blob:|^data:/.test(src)) return src;
+    if (/^https?:/.test(src)) return ABED.thumb(src);
+    return img(src);
   }
 
   function renderHome() {
-    const list = (doc && doc.products) || [];
-    const hint = ready()
-      ? 'أي تعديل بتحفظه بيروح لملف المحتوى في الريبو، والموقع بيقرأ الملف ده. الظهور للزوار بيبقى بعد دقيقة تقريبًا.'
-      : 'اللوحة دلوقتي في وضع المعاينة على الجهاز. اربط حساب GitHub مرة واحدة من تاب الإعدادات عشان التعديلات تظهر لكل الزوار.';
+    const list = doc.products || [];
+    const newOrders = (doc.orders || []).filter(o => o.status === 'new').length;
     body.innerHTML = `<div class="stats">
       <div class="stat"><b>${list.length}</b><span>قطعة في الكتالوج</span></div>
       <div class="stat"><b>${list.filter(p => p.visible !== false).length}</b><span>ظاهرة للزوار</span></div>
-      <div class="stat"><b>${ready() ? 'متصل' : 'غير متصل'}</b><span>حالة الربط</span></div>
+      <div class="stat"><b>${newOrders}</b><span>طلبات جديدة</span></div>
     </div>
     <div class="pbox" style="margin-top:1rem">
       <h3 style="font-size:1rem">إزاي التعديل بيظهر للزوار؟</h3>
-      <p class="hint" style="margin-top:.5rem">${hint}</p>
-      <p class="hint" style="margin-top:.4rem">${statusLine()}</p>
-      <div class="btn-row" style="margin-top:.8rem"><a class="btn btn-ghost btn-sm" href="index.html" target="_blank">فتح الموقع</a><a class="btn btn-ghost btn-sm" href="catalog.html" target="_blank">الكتالوج</a></div>
+      <p class="hint" style="margin-top:.5rem">أي تعديل بتحفظه بيروح لقاعدة البيانات على السيرفر. أي حد يفتح الموقع من أي موبايل أو كمبيوتر بيشوفه على طول — مش محتاج تعمل حاجة تانية.</p>
+      <p class="hint" style="margin-top:.4rem">متصل بـ: ${ABED.url.replace('https://', '')}</p>
+      <div class="btn-row" style="margin-top:.8rem"><a class="btn btn-ghost btn-sm" href="index.html" target="_blank">فتح الموقع</a><a class="btn btn-ghost btn-sm" href="catalog.html" target="_blank">الكتالوج</a><button class="btn btn-ghost btn-sm" id="refresh">تحديث</button></div>
     </div>`;
+    const r = $('#refresh'); if (r) r.onclick = () => boot();
   }
 
+  /* ---------- المنتجات ---------- */
   function renderProducts() {
-    const list = (doc && doc.products) || [];
+    const list = doc.products || [];
     body.innerHTML = `<div class="rowline" style="border:0;padding-top:0">
       <b>القطع (${list.length})</b>
       <button class="btn btn-accent btn-sm" id="addP">+ إضافة قطعة</button></div>
@@ -215,7 +147,7 @@
         <div class="rowline">
           <div style="display:flex;gap:.6rem;align-items:center;min-width:0">
             <img src="${thumb(p.imgs && p.imgs[0])}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px" loading="lazy">
-            <div style="min-width:0"><div style="font-weight:600;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${p.name}</div>
+            <div style="min-width:0"><div style="font-weight:600;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.name)}</div>
               <div class="hint" style="font-size:.76rem">${catName(p.cat)} · ${money((p.price && p.price[1]) || fromPrice(p))}${p.visible === false ? ' · مخفية' : ''}</div></div>
           </div>
           <div style="display:flex;gap:.3rem;flex:0 0 auto">
@@ -227,17 +159,18 @@
     body.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEditor(list[+b.dataset.edit]));
     body.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
       const i = +b.dataset.del;
-      if (!confirm('تحذف «' + list[i].name + '»؟')) return;
+      if (!confirm('تحذف «' + list[i].name + '» من الموقع؟')) return;
       const item = list[i];
-      const imgs = (item.imgs || []).filter(x => x && x.startsWith('img/uploads/'));
-      doc.products.splice(i, 1);
+      b.disabled = true; b.textContent = 'بيحذف…';
       try {
-        await saveDoc('حذف قطعة: ' + item.name, [], imgs);
-        toast(ready() ? 'اتحذف من الموقع' : 'اتحذف (معاينة)');
-        renderProducts();
-      } catch (e) { toast(e.message); }
+        await ABED.deleteProduct(item.id);
+        for (const u of (item.imgs || [])) { if (u && u.indexOf('http') === 0) await ABED.deleteImage(u); }
+        await load(); renderProducts(); toast('اتحذف من الموقع');
+      } catch (e) { toast('مش اتحذف: ' + (e.message || 'حاول تاني')); b.disabled = false; b.textContent = 'حذف'; }
     });
   }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
   function openEditor(p) {
     editing = p ? JSON.parse(JSON.stringify(p)) : { id: 'p' + Date.now().toString(36), name: '', cat: (doc.categories[0] || {}).id || 'bedroom', material: 'natural', w: 0, h: 0, d: 0, price: [0, 0], days: '', imgs: [], colors: [], desc: '', feats: [], visible: true };
@@ -248,8 +181,8 @@
     e.innerHTML = `<div class="pbox" style="margin-top:1rem">
       <h3 style="font-size:1rem">${p ? 'تعديل قطعة' : 'قطعة جديدة'}</h3>
       <div class="form" style="margin-top:.8rem">
-        <div class="field"><label>اسم القطعة</label><input id="fName" value="${(editing.name || '').replace(/"/g, '&quot;')}"></div>
-        <div class="field"><label>القسم</label><select id="fCat">${doc.categories.map(c => `<option value="${c.id}" ${c.id === editing.cat ? 'selected' : ''}>${c.name}</option>`).join('')}</select></div>
+        <div class="field"><label>اسم القطعة</label><input id="fName" value="${esc(editing.name)}"></div>
+        <div class="field"><label>القسم</label><select id="fCat">${doc.categories.map(c => `<option value="${c.id}" ${c.id === editing.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
         <div class="field"><label>السعر من</label><input id="fP1" type="number" inputmode="numeric" value="${editing.price ? editing.price[0] : 0}"></div>
         <div class="field"><label>السعر لـ</label><input id="fP2" type="number" inputmode="numeric" value="${editing.price ? editing.price[1] : 0}"></div>
         <div class="field"><label>المقاس (عرض × ارتفاع × عمق) بالسنتيمتر</label>
@@ -258,12 +191,12 @@
             <input id="fH" type="number" inputmode="numeric" placeholder="ارتفاع" value="${editing.h || 0}">
             <input id="fD" type="number" inputmode="numeric" placeholder="عمق" value="${editing.d || 0}">
           </div></div>
-        <div class="field"><label>مدة التنفيذ</label><input id="fDays" value="${(editing.days || '').replace(/"/g, '&quot;')}"></div>
-        <div class="field"><label>الوصف</label><textarea id="fDesc" rows="4">${editing.desc || ''}</textarea></div>
-        <div class="field"><label>الصور</label><div id="imgRow" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem">${editing.imgs.map((src, i) => `<span style="position:relative"><img src="${thumb(src)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><button data-rm="${i}" style="position:absolute;inset-block-start:-6px;inset-inline-end:-6px;border:0;border-radius:50%;width:20px;height:20px;background:#b3261e;color:#fff;font-size:12px;cursor:pointer">×</button></span>`).join('')}</div>
+        <div class="field"><label>مدة التنفيذ</label><input id="fDays" value="${esc(editing.days)}"></div>
+        <div class="field"><label>الوصف</label><textarea id="fDesc" rows="4">${esc(editing.desc)}</textarea></div>
+        <div class="field"><label>الصور</label><div id="imgRow" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem"></div>
           <input id="fFile" type="file" accept="image/*" multiple hidden>
           <label class="upload" for="fFile"><b>+ اختيار صور</b><small id="fCount">لم يتم اختيار صور</small></label>
-          <p class="hint" style="margin-top:.45rem">أقصى حجم للصورة 5 ميجا. الصور بتترفع على الريبو نفسه.</p></div>
+          <p class="hint" style="margin-top:.45rem">أقصى حجم للصورة 10 ميجا. الصور بتترفع على السيرفر وبتظهر لكل الزوار.</p></div>
         <div class="field"><label><input id="fVis" type="checkbox" ${editing.visible !== false ? 'checked' : ''}> ظاهرة في الموقع</label></div>
         <div class="btn-row"><button class="btn btn-primary" id="fSave">حفظ</button><button class="btn btn-ghost" id="fCancel">إلغاء</button></div>
       </div></div>`;
@@ -289,7 +222,8 @@
       const name = $('#fName').value.trim();
       if (!name) return toast('اكتب اسم القطعة');
       busy = true;
-      $('#fSave').textContent = 'بيحفظ…';
+      const btn = $('#fSave');
+      btn.textContent = 'بيحفظ…'; btn.disabled = true;
       try {
         editing.name = name;
         editing.cat = $('#fCat').value;
@@ -301,96 +235,138 @@
         editing.desc = $('#fDesc').value.trim();
         editing.visible = $('#fVis').checked;
         const files = Array.from($('#fFile').files || []);
-        const extras = [];
         if (files.length) {
-          const btn = $('#fSave');
-          const prepared = [];
+          const added = [];
           for (let i = 0; i < files.length; i++) {
-            prepared.push(await prepareImage(files[i]));
-            if (btn) btn.textContent = 'بنجهز الصور ' + (i + 1) + ' من ' + files.length + '…';
+            btn.textContent = 'بنجهز الصور ' + (i + 1) + ' من ' + files.length + '…';
+            added.push(await ABED.uploadImage(files[i], editing.id));
           }
-          for (const item of prepared) {
-            editing.imgs.push(item.ref);
-            if (item.file) extras.push(item.file);
-          }
+          editing.imgs = editing.imgs.concat(added);
         }
         if (!editing.imgs.length) editing.imgs = [editing.cat ? 'cat-' + editing.cat : 'cat-bedroom'];
-        const i = doc.products.findIndex(x => x.id === editing.id);
-        if (i === -1) doc.products.push(editing); else doc.products[i] = editing;
-        const removed = beforeImgs.filter(x => x && x.startsWith('img/uploads/') && editing.imgs.indexOf(x) === -1);
-        const r = await saveDoc((i === -1 ? 'إضافة' : 'تعديل') + ' قطعة: ' + editing.name, extras, removed);
-        toast(r.local ? 'اتحفظ (معاينة على الجهاز)' : 'اتحفظ على الموقع');
+        btn.textContent = 'بيحفظ…';
+        await ABED.saveProduct(editing);
+        const removed = beforeImgs.filter(x => x && x.indexOf('http') === 0 && editing.imgs.indexOf(x) === -1);
+        for (const u of removed) await ABED.deleteImage(u);
+        await load();
         renderProducts();
+        toast('اتحفظ على الموقع — أي حد هيشوفه على طول');
       } catch (err) {
-        toast('مش اتحفظ: ' + err.message);
+        toast('مش اتحفظ: ' + (err.message || 'حاول تاني'));
+        btn.disabled = false; btn.textContent = 'حفظ';
       } finally {
         busy = false;
       }
     };
   }
 
+  /* ---------- الطلبات ---------- */
+  const STATUS = [
+    ['new', 'جديد'], ['contacted', 'اتواصلنا'], ['quoted', 'اتبعتله سعر'],
+    ['approved', 'موافق'], ['production', 'تحت التصنيع'], ['done', 'تم التسليم'], ['canceled', 'ملغي']
+  ];
+  const KIND = { rfq: 'طلب تسعير', visit: 'زيارة', product: 'استفسار قطعة', calc: 'حاسبة' };
+  function stName(s) { const f = STATUS.find(x => x[0] === s); return f ? f[1] : (s || 'جديد'); }
+
+  function renderOrders() {
+    const all = doc.orders || [];
+    const list = ordersFilter === 'all' ? all : all.filter(o => o.status === ordersFilter);
+    body.innerHTML = `<div class="rowline" style="border:0;padding-top:0">
+        <b>الطلبات (${list.length})</b>
+        <div style="display:flex;gap:.4rem"><button class="btn btn-ghost btn-sm" id="oRefresh">تحديث</button>
+        <select id="oFilter" class="btn btn-ghost btn-sm" style="padding:.4rem .6rem">
+          <option value="all" ${ordersFilter === 'all' ? 'selected' : ''}>الكل</option>
+          ${STATUS.map(([k, v]) => `<option value="${k}" ${ordersFilter === k ? 'selected' : ''}>${v}</option>`).join('')}
+        </select></div>
+      </div>
+      ${list.length ? list.map((o, i) => {
+        const d = o.details || {};
+        const bits = [d.service, d.piece, d.material, d.qty ? ('عدد ' + d.qty) : '', d.notes].filter(Boolean).join(' · ');
+        const when = o.at ? new Date(o.at).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+        return `<div class="pbox" style="margin-bottom:.8rem">
+          <div class="rowline" style="border:0;padding:0">
+            <div><b>${esc(o.code)}</b> <span class="hint">${KIND[o.kind] || o.kind || ''} · ${when}</span></div>
+            <span class="hint">${stName(o.status)}</span>
+          </div>
+          <div style="margin-top:.5rem;font-size:.92rem">${esc(o.name || 'بدون اسم')}${o.phone ? ' — ' + esc(o.phone) : ''}</div>
+          ${bits ? `<p class="hint" style="margin-top:.3rem">${esc(bits)}</p>` : ''}
+          <div class="btn-row" style="margin-top:.7rem">
+            ${o.phone ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/${waNum(o.phone)}?text=${encodeURIComponent('السلام عليكم، بخصوص طلبكم رقم ' + o.code + ' من موقع موبليات العبد')}">واتساب</a>` : ''}
+            ${o.phone ? `<a class="btn btn-ghost btn-sm" href="tel:${esc(o.phone)}">اتصال</a>` : ''}
+            <select data-st="${i}" data-code="${esc(o.code)}" class="btn btn-ghost btn-sm" style="padding:.4rem .6rem">
+              ${STATUS.map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>
+        </div>`;
+      }).join('') : '<div class="pbox"><p class="hint">مفيش طلبات هنا لسه.</p></div>'}`;
+    const f = $('#oFilter'); if (f) f.onchange = () => { ordersFilter = f.value; renderOrders(); };
+    const rf = $('#oRefresh'); if (rf) rf.onclick = () => { rf.disabled = true; rf.textContent = 'بيحدّث…'; load().then(() => renderOrders()).catch(() => renderOrders()); };
+    body.querySelectorAll('[data-st]').forEach(sel => sel.onchange = async () => {
+      const code = sel.dataset.code;
+      sel.disabled = true;
+      try {
+        await ABED.setOrderStatus(code, sel.value);
+        const o = (doc.orders || []).find(x => x.code === code);
+        if (o) o.status = sel.value;
+        toast('اتغيرت حالة ' + code);
+      } catch (e) { toast('مش اتحفظ: ' + (e.message || 'حاول تاني')); }
+      sel.disabled = false;
+    });
+  }
+  function waNum(p) { return String(p || '').replace(/[^\d]/g, '').replace(/^0/, '20'); }
+
+  /* ---------- النصوص ---------- */
   function renderTexts() {
-    const s = Object.assign({}, SITE, doc.site || {});
+    const s = Object.assign({}, SITE, doc.settings || {});
     const fields = [['brand', 'اسم المحل'], ['legal', 'الاسم القانوني'], ['tagline', 'السطر تحت الاسم'], ['hours', 'المواعيد'], ['address', 'العنوان'], ['phone', 'الموبايل'], ['wa', 'رقم واتساب بالكود'], ['since', 'المدينة']];
     body.innerHTML = `<div class="pbox">
       <h3 style="font-size:1rem">نصوص الموقع وبيانات التواصل</h3>
       <div class="form" style="margin-top:.8rem">
-        ${fields.map(([k, label]) => `<div class="field"><label>${label}</label><input data-k="${k}" value="${(s[k] || '').toString().replace(/"/g, '&quot;')}"></div>`).join('')}
+        ${fields.map(([k, label]) => `<div class="field"><label>${label}</label><input data-k="${k}" value="${esc(s[k])}"></div>`).join('')}
         <button class="btn btn-primary" id="sSave">حفظ النصوص</button>
       </div></div>`;
     $('#sSave').onclick = async () => {
-      body.querySelectorAll('[data-k]').forEach(i => doc.site[i.dataset.k] = i.value.trim());
-      try { const r = await saveDoc('تعديل نصوص الموقع'); toast(r.local ? 'اتحفظ (معاينة)' : 'اتحفظ على الموقع'); }
-      catch (e) { toast('مش اتحفظ: ' + e.message); }
+      const btn = $('#sSave'); btn.disabled = true; btn.textContent = 'بيحفظ…';
+      const patch = {};
+      body.querySelectorAll('[data-k]').forEach(i => patch[i.dataset.k] = i.value.trim());
+      try {
+        await ABED.saveSettings(patch);
+        Object.assign(doc.settings, patch);
+        toast('اتحفظت النصوص');
+      } catch (e) { toast('مش اتحفظ: ' + (e.message || 'حاول تاني')); }
+      btn.disabled = false; btn.textContent = 'حفظ النصوص';
     };
   }
 
+  /* ---------- الإعدادات ---------- */
   function renderSettings() {
     body.innerHTML = `<div class="pbox">
-      <h3 style="font-size:1rem">ربط GitHub</h3>
-      <p class="hint" style="margin-top:.4rem">${statusLine()}</p>
-      <div class="form" style="margin-top:.8rem">
-        <div class="field"><label>اسم الحساب</label><input id="gOwner" value="${GH.owner}" placeholder="owner"></div>
-        <div class="field"><label>اسم الريبو</label><input id="gRepo" value="${GH.repo}" placeholder="repo"></div>
-        <div class="field"><label>التوكن (Personal access token)</label><input id="gToken" type="password" placeholder="${token() ? 'محفوظ — اكتب توكن جديد للتغيير' : 'ghp_...'}"></div>
-        <div class="btn-row"><button class="btn btn-primary" id="gSave">حفظ الربط</button><button class="btn btn-ghost" id="gTest">اختبار الربط</button></div>
-      </div>
-      <p class="hint" style="margin-top:.8rem">التوكن بيتخزن على جهازك بس، مش في الموقع. صلاحيته المطلوبة: Contents = Read and write على الريبو ده.</p>
-    </div>
-    <div class="pbox" style="margin-top:1rem">
       <h3 style="font-size:1rem">كود اللوحة</h3>
+      <p class="hint" style="margin-top:.4rem">الكود ده بيفتح اللوحة من أي جهاز. غيّره لو حسيت إن حد عرفه.</p>
       <div class="form" style="margin-top:.8rem">
-        <div class="field"><label>كود جديد (6 حروف/أرقام على الأقل)</label><input id="sPw" placeholder="سيبها فاضية لو مش عايز تغيّرها"></div>
-        <div class="field"><label>تأكيد الكود</label><input id="sPw2" placeholder="اكتبه تاني"></div>
+        <div class="field"><label>كود جديد (6 حروف/أرقام على الأقل)</label><input id="sPw" type="password" autocomplete="new-password" placeholder="سيبها فاضية لو مش عايز تغيّرها"></div>
+        <div class="field"><label>تأكيد الكود</label><input id="sPw2" type="password" autocomplete="new-password" placeholder="اكتبه تاني"></div>
         <button class="btn btn-primary" id="pwSave">حفظ الكود</button>
       </div>
+    </div>
+    <div class="pbox" style="margin-top:1rem">
+      <h3 style="font-size:1rem">البيانات والنسخ الاحتياطي</h3>
+      <p class="hint" style="margin-top:.4rem">كل حاجة بتتخزن على السيرفر: القطع، الصور، النصوص، والطلبات. في نسخة احتياطية يومية بتتحفظ لوحدها، وصاحب الموقع بيقدر يرجعها لو حصل أي مشكلة.</p>
+      <p class="hint" style="margin-top:.4rem">السيرفر: ${ABED.url.replace('https://', '')}</p>
+      <div class="btn-row" style="margin-top:.8rem"><a class="btn btn-ghost btn-sm" href="index.html" target="_blank">فتح الموقع</a></div>
     </div>`;
-    $('#gSave').onclick = () => {
-      GH.owner = $('#gOwner').value.trim();
-      GH.repo = $('#gRepo').value.trim();
-      const t = $('#gToken').value.trim();
-      if (t) localStorage.setItem(GH.tokenKey, t);
-      if (GH.owner && GH.repo) { localStorage.setItem('abed_owner', GH.owner); localStorage.setItem('abed_repo', GH.repo); }
-      toast('اتحفظ');
-      boot();
-    };
-    $('#gTest').onclick = async () => {
-      const b = $('#gTest'); const old = b.textContent; b.disabled = true; b.textContent = 'بيجرّب...';
-      try {
-        if (!GH.owner || !GH.repo) throw new Error('اكتب اسم الحساب والريبو');
-        if (!token()) throw new Error('اكتب التوكن الأول واحفظه');
-        const f = await gh('/contents/' + GH.file + '?ref=' + GH.branch);
-        toast(f ? 'الربط شغال — ملف المحتوى موجود' : 'الربط شغال بس ملف المحتوى مش موجود');
-      } catch (e) { toast(e.message || 'الربط مش شغال'); }
-      b.disabled = false; b.textContent = old;
-    };
-    $('#pwSave').onclick = () => {
-      const v = $('#sPw').value.trim(), v2 = ($('#sPw2') || {}).value ? $('#sPw2').value.trim() : v;
+    $('#pwSave').onclick = async () => {
+      const v = ($('#sPw').value || '').trim(), v2 = ($('#sPw2').value || '').trim();
       if (!v) return toast('اكتب كود جديد');
       if (v.length < 6) return toast('الكود لازم 6 حروف أو أرقام على الأقل');
       if (v !== v2) return toast('الكودين مش زي بعض');
-      localStorage.setItem(PWKEY, v); toast('اتغيّر الكود');
-      $('#sPw').value = ''; if ($('#sPw2')) $('#sPw2').value = '';
+      const btn = $('#pwSave'); btn.disabled = true; btn.textContent = 'بيحفظ…';
+      try {
+        await ABED.changePassword(v);
+        toast('اتغير الكود — استخدمه المرة الجاية');
+        $('#sPw').value = ''; $('#sPw2').value = '';
+      } catch (e) { toast('مش اتغير: ' + (e.message || 'حاول تاني')); }
+      btn.disabled = false; btn.textContent = 'حفظ الكود';
     };
   }
 })();

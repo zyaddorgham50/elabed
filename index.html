@@ -306,18 +306,23 @@
 </section>
 </main>
 <script src="assets/js/data.js"></script>
-<script src="assets/js/live.js"></script>
+<script src="assets/js/backend.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
 mount('home');
-// categories
-$('#cats').innerHTML = CATEGORIES.map(c => `<a class="cat reveal" href="catalog.html?cat=${c.id}">
-  <img src="${img(c.img)}" alt="${c.name}" loading="lazy"><span class="arw">↖</span>
-  <div class="cat-in"><h3>${c.name}</h3><p>${c.note}</p></div></a>`).join('');
-$$('#cats .reveal').forEach((el,i)=>{el.style.setProperty('--d',(i*.06)+'s');setTimeout(()=>el.classList.add('in'),60+i*40)});
-// featured
-renderGrid($('#featured'), products().slice(0,4));
-$$('#featured .reveal').forEach((el,i)=>{el.style.setProperty('--d',(i*.07)+'s');setTimeout(()=>el.classList.add('in'),80+i*60)});
+// categories + featured (تترسم تاني لما بيانات الداتابيز توصل)
+function paintCats(){
+  $('#cats').innerHTML = CATEGORIES.map(c => `<a class="cat reveal" href="catalog.html?cat=${c.id}">
+    <img src="${img(c.img)}" alt="${c.name}" loading="lazy"><span class="arw">↖</span>
+    <div class="cat-in"><h3>${c.name}</h3><p>${c.note}</p></div></a>`).join('');
+  $$('#cats .reveal').forEach((el,i)=>{el.style.setProperty('--d',(i*.06)+'s');setTimeout(()=>el.classList.add('in'),60+i*40)});
+}
+function paintFeatured(){
+  renderGrid($('#featured'), products().slice(0,4));
+  $$('#featured .reveal').forEach((el,i)=>{el.style.setProperty('--d',(i*.07)+'s');setTimeout(()=>el.classList.add('in'),80+i*60)});
+}
+paintCats(); paintFeatured();
+if (window.ABED && ABED.onData) ABED.onData(()=>{ try{paintCats();paintFeatured();}catch(e){} });
 // faq
 $('#faq').innerHTML = FAQ.slice(0,5).map(f=>`<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join('');
 // articles

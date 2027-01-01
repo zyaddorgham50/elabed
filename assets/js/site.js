@@ -21,6 +21,7 @@ function saveState(patch) {
   return s;
 }
 function products() {
+  if (window.ABED_PRODUCTS && window.ABED_PRODUCTS.length) return window.ABED_PRODUCTS;
   const s = loadState();
   const edits = s.products || {};
   const base = (Array.isArray(s.productsList) && s.productsList.length) ? s.productsList : PRODUCTS;
@@ -30,7 +31,12 @@ function wa(text) {
   return 'https://wa.me/' + SITE.wa + '?text=' + encodeURIComponent(text);
 }
 function img(name) { if (!name) return 'img/cat-bedroom.webp'; if (/^(img\/|https?:|data:)/.test(name)) return name; return 'img/' + name + '.webp'; }
-function imgs(name) { if (!name) return 'img/s/cat-bedroom.webp'; if (/^(img\/|https?:|data:)/.test(name)) return name; return 'img/s/' + name + '.webp'; }
+function imgs(name) {
+  if (!name) return 'img/s/cat-bedroom.webp';
+  if (/^https?:/.test(name)) return (window.ABED && ABED.thumb) ? ABED.thumb(name) : name;
+  if (/^(img\/|data:)/.test(name)) return name;
+  return 'img/s/' + name + '.webp';
+}
 function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : id; }
 function matName(id) { return (MATERIALS[id] || {}).name || id; }
 
@@ -205,7 +211,7 @@ function initCatalog() {
     let list = products();
     if (state.cat !== 'all') list = list.filter(p => p.cat === state.cat);
     if (state.mat !== 'all') list = list.filter(p => p.material === state.mat);
-    if (state.q) list = list.filter(p => (p.name + ' ' + p.desc).includes(state.q));
+    if (state.q) list = list.filter(p => ((p.name || '') + ' ' + (p.desc || '')).includes(state.q));
     list = list.filter(p => { const fp = fromPrice(p); return !isFinite(fp) || fp <= state.budget; });
     if (state.sort === 'low') list.sort((a, b) => fromPrice(a) - fromPrice(b));
     if (state.sort === 'high') list.sort((a, b) => fromPrice(b) - fromPrice(a));
@@ -226,6 +232,7 @@ function initCatalog() {
   const urlCat = new URLSearchParams(location.search).get('cat');
   if (urlCat) { const b = $(`[data-cat="${urlCat}"]`); if (b) b.click(); }
   render();
+  if (window.ABED && ABED.onData) ABED.onData(() => { try { render(); } catch (e) {} });
 }
 
 /* ---------- product page ---------- */
@@ -308,15 +315,21 @@ function initRFQ() {
       piece: d.get('piece'), material: d.get('material'), qty: d.get('qty'),
       notes: d.get('notes'), files: files.slice()
     };
-    const rec = saveOrder(o);
+    const code = (window.ABED && ABED.newCode) ? ABED.newCode() : ('AB-' + Math.floor(1000 + Math.random() * 9000));
     const msg = `السلام عليكم، طلب تسعير من موقع العبد:\n` +
       `الاسم: ${o.name}\nالموبايل: ${o.phone}\nالخدمة: ${o.service}\n` +
       `القطعة: ${o.piece || '—'}\nالخامة: ${o.material || '—'}\nالعدد: ${o.qty || '—'}\n` +
       `ملاحظات: ${o.notes || '—'}\n` +
       (o.files.length ? `الملفات اللي هبعتها: ${o.files.join('، ')}\n` : '') +
-      `كود الطلب: ${rec.code}`;
+      `كود الطلب: ${code}`;
     window.open(wa(msg), '_blank');
-    toast('اتسجل الطلب بكود ' + rec.code + ' — كمّل الإرسال على واتساب');
+    toast('اتسجل الطلب بكود ' + code + ' — كمّل الإرسال على واتساب');
+    if (window.ABED && ABED.placeOrder) {
+      ABED.placeOrder({
+        code, kind: 'rfq', name: o.name, phone: o.phone, message: msg,
+        details: { service: o.service, piece: o.piece, material: o.material, qty: o.qty, notes: o.notes, files: o.files }
+      }).then(r => { if (!r.ok) toast('الطلب اتبعت على واتساب — والتخزين هيتم لما النت يرجع'); });
+    }
     f.reset(); files.length = 0; if (list) list.innerHTML = '';
   };
 }

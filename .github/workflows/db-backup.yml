@@ -1,0 +1,38 @@
+name: db-backup
+
+# نسخة احتياطية يومية من قاعدة البيانات برة Supabase (نسخة في GitHub)
+# - بتحفظ ملف SQL مضغوط كـ artifact لمدة ٩٠ يوم
+# - وبتخلي المشروع نشط (Supabase بيوقف المشروع بعد أسبوع من غير نشاط)
+on:
+  schedule:
+    - cron: '20 1 * * *'   # ١:٢٠ ص UTC = ٣:٢٠ ص بتوقيت القاهرة
+  workflow_dispatch:
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check secret
+        run: |
+          if [ -z "${{ secrets.SUPABASE_DB_URL }}" ]; then
+            echo "::error::SUPABASE_DB_URL secret is missing"; exit 1
+          fi
+      - name: Install postgres client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+      - name: Dump public schema
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p out
+          pg_dump "$DB_URL" --schema=public --no-owner --no-privileges --data-only=false > out/public.sql
+          gzip -9 out/public.sql
+          ls -lh out
+      - name: Upload backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: out/public.sql.gz
+          retention-days: 90

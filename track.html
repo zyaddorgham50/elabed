@@ -51,40 +51,37 @@
 </div></section>
 </main>
 <script src="assets/js/data.js"></script>
-<script src="assets/js/live.js"></script>
+<script src="assets/js/backend.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
 mount('track');
-const STAGES=['تم الاستلام','التقطيع والكبس','الشريط','CNC والتجهيز','جاهز للاستلام'];
-function show(o, stage){
-  const cur = Math.max(0, Math.min(4, stage));
+const STAGES=['تم الاستلام','تم التواصل','اتحدد السعر','تحت التصنيع','جاهز للاستلام'];
+const MAP={new:0,contacted:1,quoted:2,approved:3,production:3,done:4,canceled:0};
+function show(o){
+  const cur = MAP[o.status] !== undefined ? MAP[o.status] : 0;
+  const canceled = o.status === 'canceled';
   $('#trackOut').innerHTML = `<div class="calc-card">
-    <div class="rowline" style="border:0;padding-top:0"><b>طلب ${o.code}</b><span class="muted">${o.service||'طلب'}</span></div>
-    ${o.piece?`<p class="muted" style="font-size:.9rem">${o.piece}${o.material?' — '+o.material:''}</p>`:''}
+    <div class="rowline" style="border:0;padding-top:0"><b>طلب ${o.code}</b><span class="muted">${o.piece||'طلب'}</span></div>
+    ${canceled?'<p class="hint" style="color:#b3261e">الطلب ده ملغي — كلمنا لو محتاج توضيح.</p>':''}
     <div class="steps" style="margin-top:1rem">${STAGES.map((s,i)=>`<div class="step" style="border-color:${i<=cur?'var(--accent)':'var(--line)'};color:${i<=cur?'var(--ink)':'var(--ink2)'}">
-      <b style="background:${i<=cur?'var(--accent)':'var(--line)'}">${i+1}</b><span>${s}${i===cur?' — <strong>دلوقتي</strong>':''}</span></div>`).join('')}</div>
+      <b style="background:${i<=cur?'var(--accent)':'var(--line)'}">${i+1}</b><span>${s}${i===cur&&!canceled?' — <strong>دلوقتي</strong>':''}</span></div>`).join('')}</div>
     <p class="hint" style="margin-top:1rem">آخر تحديث: ${o.at?new Date(o.at).toLocaleString('ar-EG'):'—'}</p>
     <a class="btn btn-wa" style="margin-top:1rem" target="_blank" rel="noopener" href="${wa('السلام عليكم، بستفسر عن طلب رقم '+o.code)}">اسأل عن الطلب</a>
   </div>`;
 }
-function find(code){
-  const q = new URLSearchParams(location.search);
-  const orders = loadState().orders || [];
-  const hit = orders.find(o=>o.code && o.code.toUpperCase()===code.toUpperCase());
-  if(hit) return hit;
-  if(q.get('code') && q.get('code').toUpperCase()===code.toUpperCase())
-    return {code:q.get('code'), service:'طلب مصنع', at:null};
-  return null;
+function notFound(code){
+  $('#trackOut').innerHTML=`<div class="empty"><h3>مفيش طلب بالكود ده</h3>
+    <p class="muted">اتأكد من الكود، أو اسألنا على واتساب وهنقولك حالة الطلب.</p>
+    <a class="btn btn-wa" target="_blank" rel="noopener" href="${wa('السلام عليكم، عايز أعرف حالة طلب بكود '+code)}">اسأل على واتساب</a></div>`;
 }
 function run(){
   const code=($('#code').value||'').trim();
   if(!code){toast('اكتب الكود الأول');return;}
-  const o=find(code);
-  const stage = new URLSearchParams(location.search).get('s');
-  if(!o){$('#trackOut').innerHTML=`<div class="empty"><h3>مفيش طلب بالكود ده</h3>
-    <p class="muted">اتأكد من الكود، أو اسألنا على واتساب وهنقولك حالة الطلب.</p>
-    <a class="btn btn-wa" target="_blank" rel="noopener" href="${wa('السلام عليكم، عايز أعرف حالة طلب بكود '+code)}">اسأل على واتساب</a></div>`;return;}
-  show(o, stage!==null?+stage:2);
+  const out=$('#trackOut');
+  out.innerHTML='<div class="calc-card"><p class="hint">بندور على الطلب…</p></div>';
+  if (!window.ABED) return notFound(code);
+  ABED.track(code).then(o=>{ o ? show(o) : notFound(code); })
+    .catch(()=>{ out.innerHTML='<div class="empty"><h3>مش قادر أوصل للسيرفر</h3><p class="muted">اتأكد من النت وحاول تاني.</p></div>'; });
 }
 $('#trackForm').onsubmit=e=>{e.preventDefault();run();};
 const q=new URLSearchParams(location.search);
