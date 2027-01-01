@@ -6,7 +6,8 @@
   const tType = $('#tType'), tMat = $('#tMat'), tEdge = $('#tEdge'), tEx = $('#tExtras');
   tType.innerHTML = TYPES.map(t => `<button data-t="${t.id}" class="${t.id === st.type ? 'on' : ''}">${t.name}</button>`).join('');
   tMat.innerHTML = Object.values(MATERIALS).map(m => `<button data-m="${m.id}" class="${m.id === st.material ? 'on' : ''}">${m.name}</button>`).join('');
-  tEdge.innerHTML = Object.values(EDGE).map(e => `<button data-e="${e.id}" class="${e.id === st.edge ? 'on' : ''}">${e.name}</button>`).join('');
+  /* EDGE مفاتيحها هي الـid (مفيهاش خاصية id)، فبنبني الزراير من المفاتيح */
+  tEdge.innerHTML = Object.entries(EDGE).map(([k, e]) => `<button data-e="${k}" class="${k === st.edge ? 'on' : ''}">${e.name}</button>`).join('');
   const EX = { drawer: 'أدراج', mirror: 'مرايا', led: 'إضاءة LED', soft: 'مفصلات هيدروليك' };
   tEx.innerHTML = Object.entries(EX).map(([k, v]) => `<button data-x="${k}">${v}</button>`).join('');
   const ranges = { w: $('#tW'), h: $('#tH'), d: $('#tD') };
