@@ -764,3 +764,14 @@ body{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
   .dash-brand-t small{display:none}
   .dash-brand .logo-mark{width:32px;height:32px;font-size:.9rem}
 }
+
+/* شاشات صغيرة جدًا (٣٢٠px): عناصر الشبكة والـflex كانت مبتعرفش تصغر عن عرض محتواها */
+.calc>*{min-width:0}
+.calc input,.calc select,.calc textarea{min-width:0}
+.chat-in input{min-width:0}
+@media(max-width:360px){
+  .hdr-in{gap:.6rem}
+  .logo{font-size:.95rem;gap:.45rem}
+  .logo-mark{width:34px;height:34px;font-size:1rem}
+  .calc{grid-template-columns:1fr}
+}
