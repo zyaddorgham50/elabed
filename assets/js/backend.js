@@ -239,17 +239,23 @@ var ABED = (function () {
       });
     });
   }
-  /* يرفع نسختين: 1600 للصفحة و 800 للكروت */
+  /* يرفع ٣ نسخ: 1600 لصفحة المنتج، 800 للمصغرات، 340 لكروت الكتالوج */
   function uploadImage(file, prefix) {
     var base = (prefix || 'p') + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
-    return Promise.all([resize(file, 1600, 0.82), resize(file, 800, 0.8)]).then(function (blobs) {
+    return Promise.all([resize(file, 1600, 0.82), resize(file, 800, 0.8), resize(file, 340, 0.75)]).then(function (blobs) {
       return upload('products/' + base + '-1600.webp', blobs[0]).then(function (big) {
-        return upload('products/' + base + '-800.webp', blobs[1]).then(function () { return big; });
+        return upload('products/' + base + '-800.webp', blobs[1]).then(function () {
+          return upload('products/' + base + '-340.webp', blobs[2]).then(function () { return big; });
+        });
       });
     });
   }
   function thumbUrl(u) {
     return typeof u === 'string' ? u.replace(/-1600\.webp($|\?)/, '-800.webp$1') : u;
+  }
+  /* نسخة الكارت الصغيرة (340px) — لو مش موجودة، المتصفح بيرجع لـ800 */
+  function cardUrl(u) {
+    return typeof u === 'string' ? u.replace(/-(1600|800)\.webp($|\?)/, '-340.webp$2') : u;
   }
   function deleteImage(u) {
     if (typeof u !== 'string' || u.indexOf('/storage/v1/object/public/media/') === -1) return Promise.resolve();
@@ -259,6 +265,8 @@ var ABED = (function () {
       var paths = [path];
       var th = thumbUrl(path);
       if (th !== path) paths.push(th);
+      var cd = cardUrl(path);
+      if (cd !== path && cd !== th) paths.push(cd);
       return Promise.all(paths.map(function (p) {
         return fetch(SB + '/storage/v1/object/media/' + p, { method: 'DELETE', headers: { apikey: KEY, Authorization: 'Bearer ' + t } }).catch(function () {});
       }));
@@ -319,6 +327,7 @@ var ABED = (function () {
     onData: onData,
     load: load,
     thumb: thumbUrl,
+    card: cardUrl,
     session: sess,
     signIn: signIn,
     signOut: signOut,
