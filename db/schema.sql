@@ -264,7 +264,8 @@ as $$
   select jsonb_build_object(
     'code', o.code, 'kind', o.kind, 'status', o.status,
     'piece', coalesce(o.details->>'piece', o.details->>'service', ''),
-    'at', o.created_at)
+    'at', o.updated_at,          -- آخر تحديث للحالة (كان created_at)
+    'created', o.created_at)
   from public.orders o
   where upper(o.code) = upper(trim(p_code))
   limit 1;

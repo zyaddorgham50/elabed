@@ -375,9 +375,11 @@ function initRFQ() {
       return;
     }
     if (phoneEl) phoneEl.value = phone;
+    const qtyRaw = Number(d.get('qty'));
     const o = {
       name, phone, service: d.get('service'),
-      piece: d.get('piece'), material: d.get('material'), qty: d.get('qty'),
+      piece: d.get('piece'), material: d.get('material'),
+      qty: String(isFinite(qtyRaw) && qtyRaw >= 1 ? Math.round(qtyRaw) : 1),
       notes: d.get('notes'), files: files.slice()
     };
     const code = (window.ABED && ABED.newCode) ? ABED.newCode() : ('AB-' + Math.floor(1000 + Math.random() * 9000));
