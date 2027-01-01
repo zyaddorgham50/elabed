@@ -150,8 +150,8 @@
   }
   $('#pwGo').onclick = () => {
     if (lockLeft() > 0) return paintLock();
-    const code = (localStorage.getItem(PWKEY) || '5555');
-    if ($('#pw').value.trim() === code) {
+    const code = (localStorage.getItem(PWKEY) || 'abed7k2m');
+    if ($('#pw').value.trim().toLowerCase() === code.trim().toLowerCase()) {
       localStorage.setItem(TRIES, JSON.stringify({ n: 0, until: 0 }));
       sessionStorage.setItem(SESSION, '1'); unlock();
     } else {
