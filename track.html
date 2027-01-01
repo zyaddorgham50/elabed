@@ -56,13 +56,14 @@
 <script src="assets/js/site.js"></script>
 <script>
 mount('track');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STAGES=['تم الاستلام','تم التواصل','اتحدد السعر','تحت التصنيع','جاهز للاستلام'];
 const MAP={new:0,contacted:1,quoted:2,approved:3,production:3,done:4,canceled:0};
 function show(o){
   const cur = MAP[o.status] !== undefined ? MAP[o.status] : 0;
   const canceled = o.status === 'canceled';
   $('#trackOut').innerHTML = `<div class="calc-card">
-    <div class="rowline" style="border:0;padding-top:0"><b>طلب ${o.code}</b><span class="muted">${o.piece||'طلب'}</span></div>
+    <div class="rowline" style="border:0;padding-top:0"><b>طلب ${esc(o.code)}</b><span class="muted">${esc(o.piece)||'طلب'}</span></div>
     ${canceled?'<p class="hint" style="color:#b3261e">الطلب ده ملغي — كلمنا لو محتاج توضيح.</p>':''}
     <div class="steps" style="margin-top:1rem">${STAGES.map((s,i)=>`<div class="step" style="border-color:${i<=cur?'var(--accent)':'var(--line)'};color:${i<=cur?'var(--ink)':'var(--ink2)'}">
       <b style="background:${i<=cur?'var(--accent)':'var(--line)'}">${i+1}</b><span>${s}${i===cur&&!canceled?' — <strong>دلوقتي</strong>':''}</span></div>`).join('')}</div>

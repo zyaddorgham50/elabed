@@ -291,6 +291,18 @@ function initProduct() {
 }
 
 /* ---------- quote / rfq ---------- */
+/* أرقام عربية (٠١٢) أو فارسية (۰۱۲) أو مسافات وشرطات → أرقام إنجليزي */
+function normPhone(v) {
+  return String(v == null ? '' : v)
+    .replace(/[\u0660-\u0669]/g, c => String(c.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, c => String(c.charCodeAt(0) - 0x06F0))
+    .replace(/[^\d+]/g, '');
+}
+/* موبايل مصري ٠١xxxxxxxxx أو أرضي ب٠ */
+function phoneOk(p) {
+  const d = String(p || '').replace(/^\+?20/, '0');
+  return /^0\d{9,10}$/.test(d);
+}
 function saveOrder(o) {
   const s = loadState();
   s.orders = s.orders || [];
@@ -307,11 +319,31 @@ function initRFQ() {
     Array.from(input.files).forEach(f => files.push(f.name));
     list.innerHTML = files.map(n => `<li><span>${n}</span><span class="muted">جاهز للإرسال</span></li>`).join('');
   };
+  const nameEl = f.querySelector('[name=name]'), phoneEl = f.querySelector('[name=phone]');
+  if (phoneEl) phoneEl.addEventListener('blur', () => {
+    const n = normPhone(phoneEl.value);
+    if (n && n !== phoneEl.value) phoneEl.value = n;
+  });
   f.onsubmit = e => {
     e.preventDefault();
     const d = new FormData(f);
+    const name = String(d.get('name') || '').trim();
+    const phone = normPhone(d.get('phone'));
+    if (nameEl) nameEl.style.borderColor = '';
+    if (phoneEl) phoneEl.style.borderColor = '';
+    if (name.length < 2) {
+      if (nameEl) { nameEl.focus(); nameEl.style.borderColor = '#b3261e'; }
+      toast('اكتب اسمك الأول');
+      return;
+    }
+    if (!phoneOk(phone)) {
+      if (phoneEl) { phoneEl.focus(); phoneEl.style.borderColor = '#b3261e'; }
+      toast('رقم الموبايل مش مظبوط — اكتبه ١١ رقم زي ٠١xxxxxxxxx');
+      return;
+    }
+    if (phoneEl) phoneEl.value = phone;
     const o = {
-      name: d.get('name'), phone: d.get('phone'), service: d.get('service'),
+      name, phone, service: d.get('service'),
       piece: d.get('piece'), material: d.get('material'), qty: d.get('qty'),
       notes: d.get('notes'), files: files.slice()
     };
@@ -328,7 +360,7 @@ function initRFQ() {
       ABED.placeOrder({
         code, kind: 'rfq', name: o.name, phone: o.phone, message: msg,
         details: { service: o.service, piece: o.piece, material: o.material, qty: o.qty, notes: o.notes, files: o.files }
-      }).then(r => { if (!r.ok) toast('الطلب اتبعت على واتساب — والتخزين هيتم لما النت يرجع'); });
+      }).then(r => { if (!r.ok) toast('الطلب اتبعت على واتساب — بس مسجلش عندنا على السيرفر'); });
     }
     f.reset(); files.length = 0; if (list) list.innerHTML = '';
   };
