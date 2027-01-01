@@ -664,13 +664,13 @@ body{-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
   width:min(74vw,340px);height:min(50vh,410px);height:min(50svh,410px)}
 .dr-frame::before{content:"";position:absolute;inset:-17px;border-radius:3px;
   background:linear-gradient(158deg,rgba(255,226,186,.30),rgba(255,226,186,0) 30%),
-    linear-gradient(rgba(10,6,4,.55),rgba(10,6,4,.55)),url(../../img/work-texture.webp) center/cover no-repeat;
+    linear-gradient(rgba(10,6,4,.55),rgba(10,6,4,.55)),url(../../img/s/work-texture.webp) center/cover no-repeat;
   clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,17px 17px,17px calc(100% - 17px),calc(100% - 17px) calc(100% - 17px),calc(100% - 17px) 17px,17px 17px);
   box-shadow:0 34px 70px -30px #000}
 .dr-leaf{position:absolute;inset:0;transform-origin:left center;will-change:transform;
   transform:translateZ(2px) rotateY(calc(-14deg + var(--p,0) * -96deg));
   background:linear-gradient(102deg,rgba(255,232,196,.14),rgba(0,0,0,.22) 46%,rgba(0,0,0,.55)),
-    url(../../img/work-texture.webp) 6% 34%/cover no-repeat;
+    url(../../img/s/work-texture.webp) 6% 34%/cover no-repeat;
   box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,220,180,.14),0 26px 50px -26px rgba(0,0,0,.8)}
 .dr-p1,.dr-p2{position:absolute;inset-inline:12%;border-radius:2px;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(255,226,186,.04) 22%,rgba(0,0,0,.10));

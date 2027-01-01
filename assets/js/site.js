@@ -50,6 +50,14 @@ function imgs(name) {
   if (/^(img\/|data:)/.test(name)) return name;
   return 'img/s/' + name + '.webp';
 }
+/* صورة المنتج الكبيرة: ٧٨٠px على الموبايل بدل ١٢٠٠ — الشاشة ٣٩٠ بكثافة ٢ محتاجة ٧٨٠ بس */
+function bigImg(name) {
+  if (!name) return 'img/m/cat-bedroom.webp';
+  if (/^https?:/.test(name)) return (window.ABED && ABED.thumb) ? ABED.thumb(name) : name;
+  if (/^(img\/|data:)/.test(name)) return name;
+  return 'img/m/' + name + '.webp';
+}
+function pdpSrc(name) { return (window.innerWidth <= 900) ? bigImg(name) : img(name); }
 function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : id; }
 function matName(id) { return (MATERIALS[id] || {}).name || id; }
 
@@ -279,7 +287,7 @@ function initProduct() {
   const est = fromPrice(p);
   root.innerHTML = `
     <div class="pdp-gal">
-      <div class="pdp-main"><img id="mainImg" src="${safeImg(p.imgs[0])}" alt="${esc(p.name)}" width="900" height="740"></div>
+      <div class="pdp-main"><img id="mainImg" src="${pdpSrc(p.imgs[0])}" alt="${esc(p.name)}" width="900" height="740"></div>
       <div class="pdp-thumbs">${p.imgs.map((n, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${safeImg(imgs(n))}" alt="" loading="lazy"></button>`).join('')}</div>
     </div>
     <div>
@@ -304,7 +312,7 @@ function initProduct() {
   const setImg = (i, hex) => {
     ci = i;
     const m = $('#mainImg');
-    m.src = img(p.imgs[i]);
+    m.src = pdpSrc(p.imgs[i]);
     m.style.filter = hex ? tint(hex) : 'none';
   };
   const tint = (hex) => {
