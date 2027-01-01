@@ -389,6 +389,9 @@ function initRFQ() {
       `ملاحظات: ${o.notes || '—'}\n` +
       (o.files.length ? `الملفات اللي هبعتها: ${o.files.join('، ')}\n` : '') +
       `كود الطلب: ${code}`;
+    /* ضغطتين ورا بعض مكانوش بيعملوا طلبين — الزرار بيتقفل لحد ما الصفحة تتفضى */
+    const sendBtn = f.querySelector('button[type=submit]');
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.dataset.t = sendBtn.textContent; sendBtn.textContent = 'بيتبعت…'; }
     window.open(wa(msg), '_blank');
     toast('اتسجل الطلب بكود ' + code + ' — كمّل الإرسال على واتساب');
     if (window.ABED && ABED.placeOrder) {
@@ -398,6 +401,7 @@ function initRFQ() {
       }).then(r => { if (!r.ok) toast('الطلب اتبعت على واتساب — بس مسجلش عندنا على السيرفر'); });
     }
     f.reset(); files.length = 0; if (list) list.innerHTML = '';
+    if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = sendBtn.dataset.t || 'ابعت الطلب'; }
   };
 }
 

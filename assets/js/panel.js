@@ -94,7 +94,8 @@
     body.innerHTML = '<div class="pbox"><p class="hint">بيتم تحميل البيانات…</p></div>';
     load().then(() => render('home')).catch(e => {
       if (sessionGone(e)) return;
-      toast((e && e.message) || 'مش قادر أجيب البيانات');
+      const msg = (e && e.message) || '';
+      toast(msg || 'مش قادر أجيب البيانات');
       body.innerHTML = '<div class="pbox"><p class="hint">مش قادر أوصل للبيانات. اتأكد من النت وحاول تاني.</p><button class="btn btn-primary" id="retry">حاول تاني</button></div>';
       const r = $('#retry'); if (r) r.onclick = boot;
     });
@@ -240,10 +241,17 @@
       try {
         editing.name = name;
         editing.cat = $('#fCat').value;
-        editing.price = [Number($('#fP1').value) || 0, Number($('#fP2').value) || 0];
-        editing.w = Number($('#fW').value) || 0;
-        editing.h = Number($('#fH').value) || 0;
-        editing.d = Number($('#fD').value) || 0;
+        const pos = v => { const n = Number(v); return isFinite(n) && n > 0 ? n : 0; };
+        const p1 = Number($('#fP1').value) || 0, p2 = Number($('#fP2').value) || 0;
+        if (p1 < 0 || p2 < 0) {
+          toast('السعر مينفعش يكون سالب');
+          btn.disabled = false; btn.textContent = 'حفظ';
+          return;
+        }
+        editing.price = [p1, p2];
+        editing.w = Math.round(pos($('#fW').value));
+        editing.h = Math.round(pos($('#fH').value));
+        editing.d = Math.round(pos($('#fD').value));
         editing.days = $('#fDays').value.trim();
         editing.desc = $('#fDesc').value.trim();
         editing.visible = $('#fVis').checked;
@@ -265,7 +273,15 @@
         renderProducts();
         toast('اتحفظ على الموقع — أي حد هيشوفه على طول');
       } catch (err) {
-        toast('مش اتحفظ: ' + (err.message || 'حاول تاني'));
+        /* رسائل قاعدة البيانات بنترجمها لعربي مفهوم لصاحب المحل */
+        const raw = (err && err.message) || '';
+        let msg = raw || 'حاول تاني';
+        if (/price_(from|to)_check/.test(raw)) msg = 'السعر مينفعش يكون سالب';
+        else if (/products_name_check/.test(raw)) msg = 'اسم القطعة لازم يكون من ١ لـ٢٠٠ حرف';
+        else if (/duplicate key/.test(raw)) msg = 'في قطعة بنفس الكود — جرّب تحفظ تاني';
+        else if (/JWT|token|جلسة/i.test(raw)) msg = 'الجلسة خلصت — ادخل تاني';
+        else if (/fetch|network|Failed/i.test(raw)) msg = 'مفيش اتصال — جرّب تاني';
+        toast('مش اتحفظ: ' + msg);
         btn.disabled = false; btn.textContent = 'حفظ';
       } finally {
         busy = false;
