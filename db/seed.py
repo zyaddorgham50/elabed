@@ -16,7 +16,7 @@ def conn():
     )
 
 def main():
-    doc = json.load(open(os.path.join(ROOT, "content.json"), encoding="utf-8"))
+    doc = json.load(open(os.path.join(HERE, "catalogue-seed.json"), encoding="utf-8"))
     cats = doc.get("categories") or []
     prods = doc.get("products") or []
     site = doc.get("site") or {}
