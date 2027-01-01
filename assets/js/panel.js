@@ -361,7 +361,8 @@
       <h3 style="font-size:1rem">كود جديد لورشة أو مهندس</h3>
       <p class="hint" style="margin-top:.4rem">الكود ده بتديه للورشة. هي بتكتبه في صفحة الأدوات وتشوف نسبتها بس — الأكواد والأسماء مش ظاهرة في الموقع للزوار.</p>
       <div class="form" style="margin-top:.8rem">
-        <div class="field"><label>الكود</label><input id="tCode" placeholder="مثال: AB-7K2M9"></div>
+        <div class="field"><label>الكود</label><input id="tCode" value="${ABED.newCode()}"></div>
+        <p class="hint" style="margin-top:-.4rem">الكود اللي فوق مقترح وجاهز — استخدمه زي ما هو. الكود العشوائي أأمن من كود فيه اسم الورشة. <button type="button" class="btn btn-ghost btn-sm" id="tNewCode" style="padding:.2rem .5rem">اقترح كود تاني</button></p>
         <div class="field"><label>الاسم</label><input id="tName" placeholder="اسم الورشة أو المهندس"></div>
         <div class="field"><label>النوع</label><select id="tKind"><option>نجار</option><option>مهندس</option><option>تاجر</option></select></div>
         <div class="field"><label>نسبة الخصم %</label><input id="tDisc" type="number" min="0" max="90" value="10"></div>
@@ -384,6 +385,8 @@
     </div>`).join('') : '<div class="pbox"><p class="hint">مفيش أكواد لسه.</p></div>'}`;
 
     const find = code => list.find(x => x.code === code);
+    const reNew = $('#tNewCode');
+    if (reNew) reNew.onclick = () => { $('#tCode').value = ABED.newCode(); };
     $('#tAdd').onclick = async () => {
       const code = ($('#tCode').value || '').trim().toUpperCase();
       const name = ($('#tName').value || '').trim();
