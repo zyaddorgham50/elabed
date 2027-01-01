@@ -226,7 +226,9 @@ function initCatalog() {
     if (state.cat !== 'all') list = list.filter(p => p.cat === state.cat);
     if (state.mat !== 'all') list = list.filter(p => p.material === state.mat);
     if (state.q) list = list.filter(p => ((p.name || '') + ' ' + (p.desc || '')).includes(state.q));
-    list = list.filter(p => { const fp = fromPrice(p); return !isFinite(fp) || fp <= state.budget; });
+    /* آخر الدرج معناها "من غير حد" — مش فلتر على ٨٠ ألف */
+    const maxB = budgetEl ? +budgetEl.max : 80000;
+    list = list.filter(p => { const fp = fromPrice(p); return !isFinite(fp) || state.budget >= maxB || fp <= state.budget; });
     if (state.sort === 'low') list.sort((a, b) => fromPrice(a) - fromPrice(b));
     if (state.sort === 'high') list.sort((a, b) => fromPrice(b) - fromPrice(a));
     $('#count').textContent = list.length + ' قطعة';
@@ -240,7 +242,11 @@ function initCatalog() {
   };
   $$('[data-cat]').forEach(b => b.onclick = () => { $$('[data-cat]').forEach(x => x.classList.remove('on')); b.classList.add('on'); state.cat = b.dataset.cat; render(); });
   $$('[data-mat]').forEach(b => b.onclick = () => { $$('[data-mat]').forEach(x => x.classList.remove('on')); b.classList.add('on'); state.mat = b.dataset.mat; render(); });
-  if (budgetEl) budgetEl.oninput = () => { state.budget = +budgetEl.value; budgetOut.textContent = 'لحد ' + fmt(state.budget) + ' ج'; render(); };
+  if (budgetEl) budgetEl.oninput = () => {
+    state.budget = +budgetEl.value;
+    budgetOut.textContent = state.budget >= +budgetEl.max ? 'من غير حد' : ('لحد ' + fmt(state.budget) + ' ج');
+    render();
+  };
   if ($('#sort')) $('#sort').onchange = e => { state.sort = e.target.value; render(); };
   if ($('#q')) $('#q').oninput = e => { state.q = e.target.value.trim(); render(); };
   const urlCat = new URLSearchParams(location.search).get('cat');
@@ -253,7 +259,20 @@ function initCatalog() {
 function initProduct() {
   const root = $('#pdp'); if (!root) return;
   const id = new URLSearchParams(location.search).get('id');
-  const p = products().find(x => x.id === id) || products()[0];
+  const found = id ? products().find(x => x.id === id) : products()[0];
+  if (id && !found) {
+    /* القطعة اتشالت أو اتخفت — منعرضش قطعة تانية مكانها */
+    document.title = 'القطعة مش موجودة — ' + SITE.brand;
+    root.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <h3>القطعة دي مش موجودة</h3>
+      <p class="muted">يمكن اتشالت أو اتغيّر لينكها. شوف باقي الكتالوج، أو اسألنا على واتساب.</p>
+      <div class="btn-row" style="justify-content:center;margin-top:1rem">
+        <a class="btn btn-accent" href="catalog.html">الكتالوج</a>
+        <a class="btn btn-wa" target="_blank" rel="noopener" href="${wa('السلام عليكم، كنت بشوف قطعة على الموقع وعايز أعرف تفاصيلها')}">اسأل على واتساب</a>
+      </div></div>`;
+    return;
+  }
+  const p = found || products()[0];
   document.title = p.name + ' — ' + SITE.brand;
   let ci = 0;
   const own = p.price && p.price[0] > 0 ? p.price[0] : 0;
@@ -331,7 +350,7 @@ function initRFQ() {
   if (drop) drop.onclick = () => input.click();
   if (input) input.onchange = () => {
     Array.from(input.files).forEach(f => files.push(f.name));
-    list.innerHTML = files.map(n => `<li><span>${n}</span><span class="muted">جاهز للإرسال</span></li>`).join('');
+    list.innerHTML = files.map(n => `<li><span>${esc(n)}</span><span class="muted">جاهز للإرسال</span></li>`).join('');
   };
   const nameEl = f.querySelector('[name=name]'), phoneEl = f.querySelector('[name=phone]');
   if (phoneEl) phoneEl.addEventListener('blur', () => {

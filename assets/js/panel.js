@@ -72,16 +72,29 @@
     const tab = b.dataset.t;
     if (tab === 'orders') {
       body.innerHTML = '<div class="pbox"><p class="hint">بيتم تحميل الطلبات…</p></div>';
-      load().then(() => renderOrders()).catch(() => renderOrders());
+      load().then(() => renderOrders()).catch(e => { if (sessionGone(e)) return; renderOrders(); });
       return;
     }
     render(tab);
   };
 
+  /* الجلسة خلصت أو التوكن باظ: نرجع لشاشة الكود بدل ما نعرض بيانات قديمة */
+  function sessionGone(e) {
+    const msg = (e && e.message) || '';
+    const gone = (e && e.status === 401) || /جلسة|JWT|token|غير مصرح|permission/i.test(msg);
+    if (!gone) return false;
+    ABED.signOut();
+    gate.hidden = false; panel.hidden = true;
+    if (logoutBtn) logoutBtn.hidden = true;
+    sessionStorage.removeItem('abed_panel');
+    toast('الجلسة خلصت — ادخل الكود تاني');
+    return true;
+  }
   function boot() {
     body.innerHTML = '<div class="pbox"><p class="hint">بيتم تحميل البيانات…</p></div>';
     load().then(() => render('home')).catch(e => {
-      toast(e.message || 'مش قادر أجيب البيانات');
+      if (sessionGone(e)) return;
+      toast((e && e.message) || 'مش قادر أجيب البيانات');
       body.innerHTML = '<div class="pbox"><p class="hint">مش قادر أوصل للبيانات. اتأكد من النت وحاول تاني.</p><button class="btn btn-primary" id="retry">حاول تاني</button></div>';
       const r = $('#retry'); if (r) r.onclick = boot;
     });
@@ -300,7 +313,7 @@
         </div>`;
       }).join('') : '<div class="pbox"><p class="hint">مفيش طلبات هنا لسه.</p></div>'}`;
     const f = $('#oFilter'); if (f) f.onchange = () => { ordersFilter = f.value; renderOrders(); };
-    const rf = $('#oRefresh'); if (rf) rf.onclick = () => { rf.disabled = true; rf.textContent = 'بيحدّث…'; load().then(() => renderOrders()).catch(() => renderOrders()); };
+    const rf = $('#oRefresh'); if (rf) rf.onclick = () => { rf.disabled = true; rf.textContent = 'بيحدّث…'; load().then(() => renderOrders()).catch(e => { if (sessionGone(e)) return; renderOrders(); }); };
     body.querySelectorAll('[data-st]').forEach(sel => sel.onchange = async () => {
       const code = sel.dataset.code;
       sel.disabled = true;
