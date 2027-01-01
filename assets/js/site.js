@@ -29,8 +29,8 @@ function products() {
 function wa(text) {
   return 'https://wa.me/' + SITE.wa + '?text=' + encodeURIComponent(text);
 }
-function img(name) { return 'img/' + name + '.webp'; }
-function imgs(name) { return 'img/s/' + name + '.webp'; }
+function img(name) { if (!name) return 'img/cat-bedroom.webp'; if (/^(img\/|https?:|data:)/.test(name)) return name; return 'img/' + name + '.webp'; }
+function imgs(name) { if (!name) return 'img/s/cat-bedroom.webp'; if (/^(img\/|https?:|data:)/.test(name)) return name; return 'img/s/' + name + '.webp'; }
 function catName(id) { const c = CATEGORIES.find(c => c.id === id); return c ? c.name : id; }
 function matName(id) { return (MATERIALS[id] || {}).name || id; }
 
@@ -179,7 +179,8 @@ function onFrame(fn) { FRAME_FNS.push(fn); }
 
 /* ---------- cards ---------- */
 function cardHTML(p) {
-  const price = p.priceFrom || fromPrice(p);
+  const own = p.price && p.price[0] > 0 ? p.price[0] : 0;
+  const price = own || p.priceFrom || fromPrice(p);
   return `<article class="pcard reveal" data-id="${p.id}" data-cat="${p.cat}">
     <a class="pcard-img" href="product.html?id=${p.id}" aria-label="${p.name}">
       <img src="${imgs(p.imgs[0])}" alt="${p.name} — ${catName(p.cat)}" loading="lazy" width="520" height="440">
@@ -188,7 +189,7 @@ function cardHTML(p) {
       <h3><a href="product.html?id=${p.id}">${p.name}</a></h3>
       <div class="pcard-meta"><span>${matName(p.material)}</span><span>${p.w}×${p.d}×${p.h} سم</span><span>${p.days}</span></div>
       <div class="pcard-foot">
-        <div class="price">من ${fmt(price)} ج<small>تقديري — على حسب الخامة</small></div>
+        <div class="price">من ${fmt(price)} ج<small>${own ? 'السعر النهائي حسب المقاس والخامة' : 'تقديري — على حسب الخامة'}</small></div>
         <div class="swatches">${p.colors.map(c => `<i class="sw" style="background:${c.hex}" title="${c.n}"></i>`).join('')}</div>
       </div>
     </div></article>`;
@@ -234,6 +235,7 @@ function initProduct() {
   const p = products().find(x => x.id === id) || products()[0];
   document.title = p.name + ' — ' + SITE.brand;
   let ci = 0;
+  const own = p.price && p.price[0] > 0 ? p.price[0] : 0;
   const est = fromPrice(p);
   root.innerHTML = `
     <div class="pdp-gal">
@@ -250,7 +252,7 @@ function initProduct() {
         <dt>الخامة</dt><dd>${matName(p.material)}</dd>
         <dt>المقاس</dt><dd>${p.w} × ${p.d} × ${p.h} سم (عرض × عمق × ارتفاع)</dd>
         <dt>مدة التنفيذ</dt><dd>${p.days}</dd>
-        <dt>السعر التقديري</dt><dd>من ${fmt(est)} ج — بيتحدد نهائي بعد الخامة والمقاس</dd>
+        <dt>${own ? 'السعر' : 'السعر التقديري'}</dt><dd>من ${fmt(own || est)} ج — بيتحدد نهائي ${own ? 'حسب المقاس والخامة' : 'بعد الخامة والمقاس'}</dd>
       </dl>
       <ul class="list-check">${(p.feats || []).map(f => `<li>${f}</li>`).join('')}</ul>
       <div class="btn-row" style="margin-top:1.8rem">

@@ -1,6 +1,6 @@
 const GH = {
-  owner: '',
-  repo: '',
+  owner: 'zyaddorgham50',
+  repo: 'elabed',
   branch: 'main',
   file: 'content.json',
   tokenKey: 'abed_gh_token',
@@ -9,6 +9,8 @@ const GH = {
 };
 
 GH.detect = function () {
+  const savedOwner = localStorage.getItem('abed_owner'), savedRepo = localStorage.getItem('abed_repo');
+  if (savedOwner && savedRepo) { GH.owner = savedOwner; GH.repo = savedRepo; return true; }
   const host = location.hostname || '';
   const parts = location.pathname.split('/').filter(Boolean);
   if (host.endsWith('github.io')) {
@@ -32,8 +34,9 @@ const REMOTE = {
     try { localStorage.setItem(GH.cache, JSON.stringify(payload)); } catch (e) {}
   },
   build(raw) {
-    const st = { site: {}, categories: null, products: null };
+    const st = { site: {}, categories: null, products: null, version: 0 };
     if (!raw || typeof raw !== 'object') return null;
+    if (raw.version) st.version = +raw.version || 0;
     if (raw.site && typeof raw.site === 'object') Object.assign(st.site, raw.site);
     if (Array.isArray(raw.categories) && raw.categories.length) st.categories = raw.categories;
     if (Array.isArray(raw.products) && raw.products.length) st.products = raw.products;
@@ -41,8 +44,8 @@ const REMOTE = {
   },
   sources() {
     const out = [];
-    if (GH.owner && GH.repo) out.push('https://raw.githubusercontent.com/' + GH.owner + '/' + GH.repo + '/' + GH.branch + '/' + GH.file + '?v=' + Date.now());
     out.push(GH.file + '?v=' + Date.now());
+    if (GH.owner && GH.repo) out.push('https://raw.githubusercontent.com/' + GH.owner + '/' + GH.repo + '/' + GH.branch + '/' + GH.file + '?v=' + Date.now());
     return out;
   },
   async pull() {
@@ -63,13 +66,17 @@ const REMOTE = {
     return null;
   },
   apply(st) {
-    if (!st || !st.categories) return;
+    if (!st) return;
+    if (st.site) { try { Object.assign(SITE, st.site); } catch (e) {} }
+    if (!st.categories) return;
     try { CATEGORIES.length = 0; st.categories.forEach(c => CATEGORIES.push(c)); } catch (e) {}
   },
   async refresh() {
     const next = await REMOTE.pull();
     if (!next) return;
     const prev = REMOTE.read();
+    const nv = next.version || 0, pv = (prev && prev.version) || 0;
+    if (pv && nv && nv < pv) { REMOTE.apply(prev); return; }
     REMOTE.apply(next);
     const same = prev && JSON.stringify(prev) === JSON.stringify(next);
     REMOTE.save(next);
@@ -83,4 +90,9 @@ const REMOTE = {
 };
 
 GH.detect();
-document.addEventListener('DOMContentLoaded', () => { REMOTE.apply(REMOTE.read()); REMOTE.refresh(); });
+REMOTE.apply(REMOTE.read());
+document.addEventListener('DOMContentLoaded', () => { REMOTE.refresh(); });
+document.addEventListener('abed:content', () => {
+  try { if (document.getElementById('pdp') && typeof initProduct === 'function') initProduct(); } catch (e) {}
+  try { if (document.getElementById('pgrid') && typeof initCatalog === 'function') initCatalog(); } catch (e) {}
+});
