@@ -104,6 +104,27 @@ drop trigger if exists orders_touch on public.orders;
 create trigger orders_touch before update on public.orders
   for each row execute function public.touch_updated_at();
 
+-- توحيد رقم الموبايل: الأرقام العربية (٠١٢٣) والفارسية (۰۱۲۳) والمسافات والشرطات
+-- بتتحول لأرقام إنجليزي قبل الحفظ، عشان زرار واتساب في اللوحة يشتغل دايمًا.
+create or replace function public.orders_norm_phone()
+returns trigger language plpgsql as $$
+begin
+  if new.phone is not null then
+    new.phone := translate(new.phone, '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789');
+    new.phone := regexp_replace(new.phone, '[^\d+]', '', 'g');
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists orders_norm on public.orders;
+create trigger orders_norm before insert or update on public.orders
+  for each row execute function public.orders_norm_phone();
+
+-- تصليح الصفوف القديمة اللي اتسجلت بأرقام عربية (آمن لو اتشغل أكتر من مرة)
+update public.orders
+   set phone = regexp_replace(translate(phone, '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789'), '[^\d+]', '', 'g')
+ where phone ~ '[٠-٩۰-۹]';
+
 -- حد بسيط ضد السبام: أقصى ٥ طلبات في الساعة من نفس الرقم
 create or replace function public.orders_rate_limit()
 returns trigger language plpgsql security definer set search_path = public, pg_temp as $$

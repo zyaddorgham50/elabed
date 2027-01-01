@@ -329,6 +329,16 @@
       const btn = $('#sSave'); btn.disabled = true; btn.textContent = 'بيحفظ…';
       const patch = {};
       body.querySelectorAll('[data-k]').forEach(i => patch[i.dataset.k] = i.value.trim());
+      /* أرقام عربية أو مسافات في الموبايل/واتساب كانت بتكسر كل لينكات الواتساب في الموقع */
+      if (typeof normPhone === 'function') {
+        ['phone', 'wa'].forEach(k => {
+          if (patch[k] == null) return;
+          let v = normPhone(patch[k]).replace(/\+/g, '');
+          if (k === 'wa') v = v.replace(/^0+/, '20');
+          patch[k] = v;
+          const el = body.querySelector('[data-k="' + k + '"]'); if (el) el.value = v;
+        });
+      }
       try {
         await ABED.saveSettings(patch);
         Object.assign(doc.settings, patch);
