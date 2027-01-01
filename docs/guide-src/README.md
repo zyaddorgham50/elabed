@@ -29,3 +29,23 @@ PY
 ```
 أرقام الصفحات في الفوتر جزء من الصفحة، فلو ضفت صفحة في النص لازم تعدّل أرقام اللي بعدها
 (تغطية الرقم القديم بمستطيل بلون الخلفية `#F6F1E9` ورسم الرقم الجديد بخط `IBMPlexSansArabic-Regular` مقاس ٩).
+
+## دليل صاحب المحل (docs/abed-backend-guide.pdf)
+
+`backend-guide.html` هو مصدر دليل العميل (٨ صفحات A4): إيه الجديد، الدخول والكود، الطلبات والحالات،
+أكواد التجار، الصور وتلات أحجام، النسخ الاحتياطي، وأسئلة سريعة. نفس الخلفية والخطوط والألوان بتاعة
+دليل اللوحة (بيستخدم نفس مجلد `fonts/`).
+
+```bash
+python3 - <<'PY'
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={'width':795,'height':1124})
+    pg.goto('file:///.../docs/guide-src/backend-guide.html', wait_until='load'); pg.wait_for_timeout(1000)
+    pg.pdf(path='docs/abed-backend-guide.pdf', width='8.2764in', height='11.7069in',
+           print_background=True, margin={'top':'0','bottom':'0','left':'0','right':'0'})
+    b.close()
+PY
+```
+الصفحات كلها في ملف HTML واحد (كل `<div class="page">` = صفحة). أرقام الصفحات مكتوبة في الفوتر جوه كل صفحة،
+فلو ضفت صفحة في النص عدّل أرقام اللي بعدها.
