@@ -131,7 +131,7 @@
 <section class="sec sec-dark">
   <div class="wrap">
     <div class="split">
-      <div class="split-media reveal"><img src="img/factory-cnc.webp" srcset="img/s/factory-cnc.webp 520w, img/factory-cnc.webp 1100w" sizes="(max-width:640px) 100vw, 50vw" alt="ماكينة CNC في مصنع العبد" loading="lazy" width="1200" height="800">
+      <div class="split-media reveal"><img src="img/factory-cnc.webp" srcset="img/s/factory-cnc.webp 520w, img/m/factory-cnc.webp 780w, img/factory-cnc.webp 1100w" sizes="(max-width:640px) 100vw, 50vw" alt="ماكينة CNC في مصنع العبد" loading="lazy" width="1200" height="800">
         <span class="badge">حفر CNC داخل المصنع</span></div>
       <div class="reveal">
         <span class="eyebrow">المصنع</span>
@@ -160,7 +160,7 @@
     </div>
     <div class="split">
       <figure class="shot">
-        <img src="img/cat-wardrobe.webp" srcset="img/s/cat-wardrobe.webp 520w, img/cat-wardrobe.webp 1100w" sizes="(max-width:640px) 100vw, 45vw" alt="دولاب سحاب من تنفيذنا" width="900" height="740" loading="lazy">
+        <img src="img/cat-wardrobe.webp" srcset="img/s/cat-wardrobe.webp 520w, img/m/cat-wardrobe.webp 780w, img/cat-wardrobe.webp 1100w" sizes="(max-width:640px) 100vw, 45vw" alt="دولاب سحاب من تنفيذنا" width="900" height="740" loading="lazy">
         <span class="scene-hint">من شغلنا</span>
       </figure>
       <div>
@@ -188,9 +188,9 @@
     <div class="room3d" id="room3d" aria-label="جولة ثلاثية الأبعاد في الغرفة">
       <span class="room-badge">غرفة نوم من تنفيذنا</span>
       <div class="room">
-        <div class="rf wall back" data-bg="img/cat-bedroom.webp"></div>
-        <div class="rf wall left" data-bg="img/cat-wardrobe.webp"></div>
-        <div class="rf wall right" data-bg="img/work-carved.webp"></div>
+        <div class="rf wall back" data-bg="img/s/cat-bedroom.webp"></div>
+        <div class="rf wall left" data-bg="img/s/cat-wardrobe.webp"></div>
+        <div class="rf wall right" data-bg="img/s/work-carved.webp"></div>
         <div class="rf floor"></div>
         <div class="rf ceil"></div>
         <div class="rf art"></div>
@@ -275,7 +275,7 @@
         <div class="faq" id="faq"></div>
       </div>
       <div class="reveal">
-        <div class="split-media"><img src="img/factory-hands.webp" srcset="img/s/factory-hands.webp 520w, img/m/factory-hands.webp 780w, img/factory-hands.webp 1100w" sizes="(max-width:640px) 100vw, 45vw" alt="تركيب خشب" loading="lazy"></div>
+        <div class="split-media"><img src="img/factory-hands.webp" srcset="img/s/factory-hands.webp 520w, img/m/factory-hands.webp 780w, img/factory-hands.webp 1200w" sizes="(max-width:640px) 100vw, 45vw" alt="تركيب خشب" loading="lazy"></div>
       </div>
     </div>
   </div>
@@ -314,7 +314,7 @@ mount('home');
 // categories + featured (تترسم تاني لما بيانات الداتابيز توصل)
 function paintCats(){
   $('#cats').innerHTML = CATEGORIES.map(c => `<a class="cat reveal" href="catalog.html?cat=${encodeURIComponent(c.id)}">
-    <img src="${safeImg(c.img)}" alt="${esc(c.name)}" loading="lazy"><span class="arw">↖</span>
+    <img src="${safeImg(imgs(c.img))}" alt="${esc(c.name)}" loading="lazy"><span class="arw">↖</span>
     <div class="cat-in"><h3>${esc(c.name)}</h3><p>${esc(c.note)}</p></div></a>`).join('');
   $$('#cats .reveal').forEach((el,i)=>{el.style.setProperty('--d',(i*.06)+'s');setTimeout(()=>el.classList.add('in'),60+i*40)});
 }
@@ -328,7 +328,7 @@ if (window.ABED && ABED.onData) ABED.onData(()=>{ try{paintCats();paintFeatured(
 $('#faq').innerHTML = FAQ.slice(0,5).map(f=>`<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join('');
 // articles
 $('#homeArticles').innerHTML = ARTICLES.slice(0,3).map(a=>`<a class="acard reveal" href="article.html?id=${a.id}">
-  <div class="im"><img src="${safeImg(a.img)}" alt="${esc(a.title)}" loading="lazy"></div>
+  <div class="im"><img src="${safeImg(imgs(a.img))}" alt="${esc(a.title)}" loading="lazy"></div>
   <div class="bd"><span class="k">${esc(a.k)}</span><h3>${esc(a.title)}</h3><p>${esc(a.excerpt)}</p></div></a>`).join('');
 $$('#homeArticles .reveal').forEach((el,i)=>{el.style.setProperty('--d',(i*.07)+'s');setTimeout(()=>el.classList.add('in'),80+i*60)});
 // إعلانات الرعاة

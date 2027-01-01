@@ -47,7 +47,10 @@ function thumbImg(name) {
 function imgs(name) {
   if (!name) return 'img/s/cat-bedroom.webp';
   if (/^https?:/.test(name)) return (window.ABED && ABED.thumb) ? ABED.thumb(name) : name;
-  if (/^(img\/|data:)/.test(name)) return name;
+  if (/^data:/.test(name)) return name;
+  /* مسار كامل img/x.webp كان بيعدّي زي ما هو فالصور الصغيرة كانت بتنزّل النسخة الكبيرة */
+  if (/^img\/(s|t|m)\//.test(name)) return name;
+  if (/^img\//.test(name)) return name.replace(/^img\//, 'img/s/');
   return 'img/s/' + name + '.webp';
 }
 /* صورة المنتج الكبيرة: ٧٨٠px على الموبايل بدل ١٢٠٠ — الشاشة ٣٩٠ بكثافة ٢ محتاجة ٧٨٠ بس */
