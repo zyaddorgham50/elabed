@@ -45,7 +45,7 @@ img/m/                       نسخة 780px (صفحة القطعة على الم
 img/s/                       نسخة 520px (بانرات وخلفيات)
 img/t/                       نسخة 340px (كروت الكتالوج)
 db/                          ملفات قاعدة البيانات (التفاصيل في db/README.md)
-docs/                        الدليلان (PDF) + مصدر صفحات الدليل في docs/guide-src
+docs/                        الأدلة (PDF) + مصدر صفحات الدليل في docs/guide-src
 .github/workflows/keepalive.yml     ping يومي على الدالة العامة (مفيش أسرار)
 ```
 
