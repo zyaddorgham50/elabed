@@ -17,7 +17,7 @@
   };
 
   const TRIES = 'abed_tries';
-  let doc = null, editing = null, busy = false, ordersFilter = 'all';
+  let doc = { settings: {}, categories: [], products: [], orders: [] }, editing = null, busy = false, ordersFilter = 'all', curTab = 'home';
 
   function unlocked() { return !!ABED.session(); }
   function tries() { try { return JSON.parse(localStorage.getItem(TRIES)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
@@ -69,7 +69,7 @@
   $('#tabs').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     $$('#tabs button').forEach(x => x.classList.remove('on')); b.classList.add('on');
-    const tab = b.dataset.t;
+    const tab = b.dataset.t; curTab = tab;
     if (tab === 'orders') {
       body.innerHTML = '<div class="pbox"><p class="hint">بيتم تحميل الطلبات…</p></div>';
       load().then(() => renderOrders()).catch(e => { if (sessionGone(e)) return; renderOrders(); });
@@ -93,7 +93,7 @@
   }
   function boot() {
     body.innerHTML = '<div class="pbox"><p class="hint">بيتم تحميل البيانات…</p></div>';
-    load().then(() => render('home')).catch(e => {
+    load().then(() => render(curTab)).catch(e => {
       if (sessionGone(e)) return;
       const msg = (e && e.message) || '';
       toast(msg || 'مش قادر أجيب البيانات');
