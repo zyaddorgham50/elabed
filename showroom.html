@@ -281,7 +281,7 @@ mount('catalog');
   PANELS.forEach((p,i)=>{
     const d=document.createElement('div');
     d.className='sr-panel';
-    d.style.backgroundImage=`url('img/s/${p.img}')`;
+    if(i<2) d.style.backgroundImage=`url('img/s/${p.img}')`;
     d.style.transform=`rotateY(${i*STEP}deg) translateZ(${R}px)`;
     (p.hs||[]).forEach(h=>{
       const b=document.createElement('button');
@@ -294,6 +294,9 @@ mount('catalog');
     pano.appendChild(d);
     const dot=document.createElement('i'); dots.appendChild(dot);
   });
+  // البانوهات الخلفية تتحمل بعد ما الصفحة تخلص، عشان أول شاشة توصل أسرع
+  const loadRest=()=>{ PANELS.forEach((p,i)=>{ if(i<2) return; const d=pano.children[i]; if(d && !d.style.backgroundImage) d.style.backgroundImage=`url('img/s/${p.img}')`; }); };
+  if(document.readyState==='complete') setTimeout(loadRest,60); else addEventListener('load',()=>setTimeout(loadRest,60),{once:true});
 
   const setRY=v=>{ ry=v; pano.style.setProperty('--ry',ry+'deg'); needle.style.setProperty('--needle',(-ry)+'deg'); paint(); };
   const norm=a=>((a%360)+360)%360;
