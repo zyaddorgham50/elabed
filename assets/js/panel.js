@@ -18,6 +18,8 @@
 
   const TRIES = 'abed_tries';
   let doc = { settings: {}, categories: [], products: [], orders: [] }, editing = null, busy = false, ordersFilter = 'all', curTab = 'home';
+  /* كل ضغطة تاب بتزوّد الرقم ده — أي رسم غير متزامن بيتمسك برقمه ويسيب الشغل لو التاب اتغير */
+  let renderSeq = 0;
 
   function unlocked() { return !!ABED.session(); }
   function tries() { try { return JSON.parse(localStorage.getItem(TRIES)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
@@ -70,12 +72,13 @@
     const b = e.target.closest('button'); if (!b) return;
     $$('#tabs button').forEach(x => x.classList.remove('on')); b.classList.add('on');
     const tab = b.dataset.t; curTab = tab;
+    const seq = ++renderSeq;
     if (tab === 'orders') {
       body.innerHTML = '<div class="pbox"><p class="hint">بيتم تحميل الطلبات…</p></div>';
-      load().then(() => renderOrders()).catch(e => { if (sessionGone(e)) return; renderOrders(); });
+      load().then(() => { if (seq === renderSeq) renderOrders(); }).catch(e => { if (sessionGone(e)) return; if (seq === renderSeq) renderOrders(); });
       return;
     }
-    if (tab === 'traders') { renderTraders(); return; }
+    if (tab === 'traders') { renderTraders(seq); return; }
     render(tab);
   };
 
@@ -93,7 +96,8 @@
   }
   function boot() {
     body.innerHTML = '<div class="pbox"><p class="hint">بيتم تحميل البيانات…</p></div>';
-    load().then(() => render(curTab)).catch(e => {
+    const seq = ++renderSeq;
+    load().then(() => { if (seq === renderSeq) render(curTab); }).catch(e => {
       if (sessionGone(e)) return;
       const msg = (e && e.message) || '';
       toast(msg || 'مش قادر أجيب البيانات');
@@ -349,12 +353,17 @@
 
   /* ---------- أكواد التجار ---------- */
   /* الأكواد بتتحفظ في الداتابيز (جدول traders) — صاحب المحل بس بيشوفها */
-  function renderTraders() {
+  function renderTraders(seq) {
+    if (seq === undefined) seq = renderSeq;
     body.innerHTML = '<div class="pbox"><p class="hint">بيتم تحميل الأكواد…</p></div>';
-    ABED.traders().then(list => paintTraders(list || [])).catch(e => {
+    ABED.traders().then(list => {
+      if (seq !== renderSeq) return;   /* التاب اتغير وهو بيحمّل — ما نرسمش فوق تاب تاني */
+      paintTraders(list || []);
+    }).catch(e => {
       if (sessionGone(e)) return;
+      if (seq !== renderSeq) return;
       body.innerHTML = '<div class="pbox"><p class="hint">مش قادر أجيب الأكواد. اتأكد من النت وحاول تاني.</p><button class="btn btn-primary" id="tRetry">حاول تاني</button></div>';
-      const r = $('#tRetry'); if (r) r.onclick = renderTraders;
+      const r = $('#tRetry'); if (r) r.onclick = () => renderTraders(renderSeq);
     });
   }
   function paintTraders(list) {
