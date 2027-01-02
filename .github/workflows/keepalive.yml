@@ -1,0 +1,22 @@
+name: keepalive
+
+# ping يومي على الدالة العامة للموقع (نفس الطلب اللي أي زائر بيعمله) عشان مشروع
+# قاعدة البيانات ميتقفلش بسبب السكون. مفيش أسرار ومفيش أي بيانات بتتسحب أو تتحفظ.
+on:
+  schedule:
+    - cron: '20 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping public catalog function
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+            'https://kibpwrwjhmvtuyecuwur.supabase.co/rest/v1/rpc/site_catalog' \
+            -H 'apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpYnB3cndqaG12dHV5ZWN1d3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNjA4OTIsImV4cCI6MjExMzYzNjg5Mn0.v3EjW-LMwzhG03Da_a3IvA7Y1Q84_USlO7x2vU3gP78' -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpYnB3cndqaG12dHV5ZWN1d3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNjA4OTIsImV4cCI6MjExMzYzNjg5Mn0.v3EjW-LMwzhG03Da_a3IvA7Y1Q84_USlO7x2vU3gP78' \
+            -H 'Content-Type: application/json' -d '{}')
+          echo "HTTP $code"
+          test "$code" = "200"
