@@ -6,7 +6,7 @@
 
 - **الموقع:** https://zyaddorgham50.github.io/elabed/
 - **لوحة التحكم:** https://zyaddorgham50.github.io/elabed/panel.html
-- **دليل صاحب المحل (PDF):** `docs/abed-backend-guide.pdf` — إيه اللي اتغيّر وإزاي يستخدم اللوحة.
+- **الدليل التقني (PDF):** `docs/abed-tech-guide-2027.pdf` — الواجهة والباك اند بالتفصيل: الصفحات، البيانات، الأداء، الجداول والصلاحيات، اللوحة، الصور، النسخ الاحتياطي والاسترجاع، والأمان. (دليل `docs/abed-backend-guide.pdf` القديم اتغطى بالكامل هنا ومابقاش جزء من التسليم.)
 - **دليل لوحة التحكم (PDF):** `docs/abed-panel-guide-2027.pdf` — خطوة بخطوة بالصور من اللوحة نفسها.
 
 ## الصفحات
@@ -46,7 +46,7 @@ img/s/                       نسخة 520px (بانرات وخلفيات)
 img/t/                       نسخة 340px (كروت الكتالوج)
 db/                          ملفات قاعدة البيانات (التفاصيل في db/README.md)
 docs/                        الدليلان (PDF) + مصدر صفحات الدليل في docs/guide-src
-.github/workflows/db-backup.yml   نسخة احتياطية يومية خارج السيرفر
+.github/workflows/keepalive.yml     ping يومي على الدالة العامة (مفيش أسرار)
 ```
 
 ## قاعدة البيانات
@@ -76,7 +76,7 @@ python3 -m http.server 8000
 ## النشر
 
 GitHub Pages من فرع `main` (أي push بيظهر على الموقع بعد حوالي دقيقة).
-النسخ الاحتياطي: مهمة مجدولة جوه قاعدة البيانات يوميًا + GitHub Actions (`.github/workflows/db-backup.yml`).
+النسخ الاحتياطي: مهمة مجدولة جوه قاعدة البيانات يوميًا (pg_cron) + ping يومي من GitHub Actions (`.github/workflows/keepalive.yml`) عشان المشروع مايدخلش سكون.
 
 ## ملاحظات
 
