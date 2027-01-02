@@ -278,10 +278,11 @@ mount('catalog');
   pano.style.setProperty('--pw',PW+'px'); pano.style.setProperty('--ph',PH+'px');
   let ry=0, vel=0, drag=false, lastX=0, lastT=0, raf=null, idle=0;
 
+  const HOT = innerWidth<700 ? 2 : PANELS.length;   // على الموبايل نأجل البعيد، على الشاشات الكبيرة زي ما كان
   PANELS.forEach((p,i)=>{
     const d=document.createElement('div');
     d.className='sr-panel';
-    if(i<2) d.style.backgroundImage=`url('img/s/${p.img}')`;
+    if(i<HOT) d.style.backgroundImage=`url('img/s/${p.img}')`;
     d.style.transform=`rotateY(${i*STEP}deg) translateZ(${R}px)`;
     (p.hs||[]).forEach(h=>{
       const b=document.createElement('button');
@@ -295,7 +296,7 @@ mount('catalog');
     const dot=document.createElement('i'); dots.appendChild(dot);
   });
   // البانوهات الخلفية تتحمل بعد ما الصفحة تخلص، عشان أول شاشة توصل أسرع
-  const loadRest=()=>{ PANELS.forEach((p,i)=>{ if(i<2) return; const d=pano.children[i]; if(d && !d.style.backgroundImage) d.style.backgroundImage=`url('img/s/${p.img}')`; }); };
+  const loadRest=()=>{ PANELS.forEach((p,i)=>{ if(i<HOT) return; const d=pano.children[i]; if(d && !d.style.backgroundImage) d.style.backgroundImage=`url('img/s/${p.img}')`; }); };
   if(document.readyState==='complete') setTimeout(loadRest,60); else addEventListener('load',()=>setTimeout(loadRest,60),{once:true});
 
   const setRY=v=>{ ry=v; pano.style.setProperty('--ry',ry+'deg'); needle.style.setProperty('--needle',(-ry)+'deg'); paint(); };
