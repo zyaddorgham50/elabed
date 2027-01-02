@@ -96,8 +96,8 @@
   }
   function boot() {
     body.innerHTML = '<div class="pbox"><p class="hint">بيتم تحميل البيانات…</p></div>';
-    const seq = ++renderSeq;
-    load().then(() => { if (seq === renderSeq) render(curTab); }).catch(e => {
+    ++renderSeq;
+    load().then(() => render(curTab)).catch(e => {
       if (sessionGone(e)) return;
       const msg = (e && e.message) || '';
       toast(msg || 'مش قادر أجيب البيانات');
