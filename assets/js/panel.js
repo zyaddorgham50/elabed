@@ -485,7 +485,7 @@
     </div>
     <div class="pbox" style="margin-top:1rem">
       <h3 style="font-size:1rem">البيانات والنسخ الاحتياطي</h3>
-      <p class="hint" style="margin-top:.4rem">كل حاجة بتتخزن على السيرفر: القطع، الصور، النصوص، والطلبات. في نسخة احتياطية يومية بتتحفظ لوحدها، وصاحب الموقع بيقدر يرجعها لو حصل أي مشكلة.</p>
+      <p class="hint" style="margin-top:.4rem">كل حاجة بتتخزن على السيرفر: القطع، الصور، النصوص، والطلبات. في نسخة احتياطية يومية بتتحفظ لوحدها من غير ما تعمل حاجة، والرجوع لنسخة قديمة بيتم من إدارة قاعدة البيانات (مش من اللوحة).</p>
       <p class="hint" style="margin-top:.4rem">السيرفر: ${ABED.url.replace('https://', '')}</p>
       <div class="btn-row" style="margin-top:.8rem"><a class="btn btn-ghost btn-sm" href="index.html" target="_blank">فتح الموقع</a></div>
     </div>`;
